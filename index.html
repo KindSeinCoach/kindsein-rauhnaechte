@@ -166,6 +166,19 @@ dialog.wide{max-width:760px}
 .f-hand{font-family:Caveat,cursive;font-size:1.35em;line-height:1.3}
 
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--deep);color:#fff;border-radius:22px;padding:12px 14px 12px 20px;box-shadow:0 20px 40px -16px #3b2a2c99;width:max-content;max-width:calc(100% - 24px);font-weight:500}
+.rte-img{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;font-size:14px;color:var(--deep)}
+.rte-img input{flex:1;min-width:140px;accent-color:var(--rose)}.rte-img output{min-width:48px;font-weight:600}
+.rte-img-btns{display:flex;flex-wrap:wrap;gap:6px}
+.rte-img-btns button{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--deep);font:600 13px Quicksand,sans-serif;padding:0 10px}
+.rte-area img{cursor:pointer}.rte-area img.sel{outline:3px solid var(--rose);outline-offset:3px}
+.b-img{margin-left:auto;margin-right:auto}
+.prose span[style] a{color:inherit}
+.rte-a{font-weight:700;border-bottom:3px solid var(--rose);line-height:1.1}
+.rte-color{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;color:var(--deep)}
+.rte-color [data-col]{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
+.rte-color .rte-std{width:auto;border-radius:10px;background:var(--paper)!important;padding:0 10px;font:600 13px Quicksand,sans-serif;color:var(--deep)}
+.rte-custom{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.rte-custom input{width:36px;height:32px;border:0;padding:0;background:none}
 /* Formulare */
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
 textarea{width:100%;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font:500 16px/1.5 Quicksand,system-ui,sans-serif;color:var(--ink);resize:vertical}
@@ -247,7 +260,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-21-2';
+const BUILD='2026-12-21-4';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -621,7 +634,7 @@ const BLOCKS={
  banner:{label:'Banner',fields:[['path','Bannerbild','file','image'],['title','Text auf dem Banner (optional)','text']]},
  heading:{label:'Überschrift',fields:[['text','Überschrift','text']]},
  text:{label:'Text',fields:[['html','Text','rich']]},
- image:{label:'Bild',fields:[['path','Bild','file','image'],['caption','Bildunterschrift (optional)','text']]},
+ image:{label:'Bild',fields:[['path','Bild','file','image'],['w','Größe','select',[['100','Ganze Breite'],['75','Groß (¾)'],['50','Mittel (½)'],['33','Klein (⅓)']]],['caption','Bildunterschrift (optional)','text']]},
  video:{label:'Video',fields:[['title','Titel (optional)','text'],['path','Videodatei (MP4, MOV, bis 50 MB)','file','video'],['url','… oder Video-Link (YouTube, Vimeo)','url','Für längere Videos: bei YouTube oder Vimeo „nicht gelistet“ hochladen und hier den Link einfügen.']]},
  audio:{label:'Audio',fields:[['title','Titel (optional)','text'],['path','Audiodatei (MP3, M4A, WAV, bis 50 MB)','file','audio']]},
  pdf:{label:'PDF / Download',fields:[['title','Titel','text'],['path','Datei (PDF oder andere, bis 50 MB)','file','any'],['label','Text auf dem Knopf','text']]},
@@ -654,7 +667,7 @@ function blockHtml(b){
     case 'banner': return u?`<div class="b-banner" style="background-image:url('${esc(u)}')">${b.title?`<h2>${esc(b.title)}</h2>`:''}</div>`:missing;
     case 'heading': return `<h2 class="b-h">${rich(b.text)}</h2>`;
     case 'text': return `<div class="prose b-text">${b.html!=null?renderRich(b.html):prose(b.text)}</div>`;
-    case 'image': return u?`<figure class="b-img"><img src="${esc(u)}" alt="${esc(b.caption||'')}" loading="lazy">${b.caption?`<figcaption>${esc(b.caption)}</figcaption>`:''}</figure>`:missing;
+    case 'image': return u?`<figure class="b-img"${/^(33|50|75)$/.test(b.w||'')?` style="width:${b.w}%"`:''}><img src="${esc(u)}" alt="${esc(b.caption||'')}" loading="lazy">${b.caption?`<figcaption>${esc(b.caption)}</figcaption>`:''}</figure>`:missing;
     case 'video': {
       const head=b.title?`<h3 class="b-t">${esc(b.title)}</h3>`:'';
       if(b.path) return u?`<div class="b-media">${head}<video controls playsinline preload="metadata" src="${esc(u)}"></video></div>`:missing;
@@ -711,6 +724,12 @@ async function publish(n){
 /* ---------------- Text-Editor (Fett, Kursiv, Schriftart, Link, Aufzählung, Bild) ---------------- */
 const FONTS=[['','Standard','Quicksand'],['f-elegant','Elegant','Cormorant Garamond'],['f-klassisch','Klassisch','Lora'],['f-hand','Handschrift','Caveat']];
 const fontClass=face=>{face=String(face||'').replace(/["']/g,'').split(',')[0].trim().toLowerCase();const f=FONTS.find(x=>x[2].toLowerCase()===face);return f?f[0]:null};
+const TCOLORS=[['#3b2a2c','Dunkel'],['#C49B98','Rosé'],['#a8706c','Altrosa'],['#b08d57','Gold'],['#6b8f71','Salbei'],['#5b7c99','Blau'],['#a94442','Rot'],['#000000','Schwarz']];
+const toHex=c=>{c=String(c||'').trim().toLowerCase();let m;
+  if(/^#[0-9a-f]{6}$/.test(c)) return c;
+  if((m=c.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/))) return '#'+m[1]+m[1]+m[2]+m[2]+m[3]+m[3];
+  if((m=c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/))) return '#'+[m[1],m[2],m[3]].map(v=>Math.min(255,+v).toString(16).padStart(2,'0')).join('');
+  return null};
 const okPath=p=>/^nacht-\d{1,2}\/[\w-]+\.[a-z0-9]{2,5}$/i.test(p||'');
 const okHref=u=>okUrl(u)||/^mailto:[^\s<>"]+@[^\s<>"]+$/i.test(u||'');
 // Erlaubt nur wenige, sichere Elemente. Alles andere wird entfernt (Inhalt bleibt).
@@ -731,10 +750,11 @@ function cleanHtml(html){
       else if(tag==='LI') el=document.createElement('li');
       else if((tag==='P'||tag==='DIV'||/^H[1-6]$/.test(tag))&&dst===out) el=document.createElement('p');
       else if(tag==='A'){const h=(n.getAttribute('href')||'').trim();if(okHref(h)){el=document.createElement('a');el.setAttribute('href',h);if(!h.startsWith('#')){el.setAttribute('target','_blank');el.setAttribute('rel','noopener')}}}
-      else if(tag==='IMG'){const p=n.getAttribute('data-path');if(okPath(p)){const im=document.createElement('img');im.setAttribute('data-path',p);im.setAttribute('alt','');dst.append(im)}continue}
+      else if(tag==='IMG'){const p=n.getAttribute('data-path');if(okPath(p)){const im=document.createElement('img');im.setAttribute('data-path',p);im.setAttribute('alt','');const w=parseInt(n.getAttribute('data-w'),10);if(w>=20&&w<100){im.setAttribute('data-w',String(w));im.style.width=w+'%'}dst.append(im)}continue}
       else if(tag==='FONT'||tag==='SPAN'){
         const c=tag==='FONT'?fontClass(n.getAttribute('face')):([...n.classList].find(c=>FONTS.some(f=>f[0]&&f[0]===c))||fontClass(n.style.fontFamily));
-        if(c){el=document.createElement('span');el.className=c}
+        let col=toHex(tag==='FONT'?n.getAttribute('color'):'')||toHex(n.style.color);if(col==='#454545')col=null;
+        if(c||col){el=document.createElement('span');if(c)el.className=c;if(col)el.style.color=col}
       }
       if(el){walk(n,el,depth+1);if(el.childNodes.length||el.tagName==='LI')dst.append(el)}
       else{
@@ -768,6 +788,7 @@ function richEditor(html,n){
       <button type="button" data-cmd="bold" title="Fett"><b>F</b></button>
       <button type="button" data-cmd="italic" title="Kursiv"><i style="font-family:Georgia,serif">K</i></button>
       <select data-font title="Schriftart" aria-label="Schriftart">${FONTS.map(f=>`<option value="${f[2]}" style="font-family:'${f[2]}'">${f[1]}</option>`).join('')}</select>
+      <button type="button" data-cmd="color" title="Schriftfarbe"><span class="rte-a">A</span> Farbe</button>
       <button type="button" data-cmd="dots" title="Aufzählung mit Punkten">• Liste</button>
       <button type="button" data-cmd="dash" title="Aufzählung mit Strichen">– Liste</button>
       <button type="button" data-cmd="link" title="Link einfügen">🔗 Link</button>
@@ -775,6 +796,10 @@ function richEditor(html,n){
       <button type="button" data-cmd="clear" title="Formatierung entfernen">⌫ Format</button>
     </div>
     <div class="rte-link" hidden><input type="url" placeholder="https://… oder #nacht-3" inputmode="url"><button type="button" class="btn small" data-link="ok">Einfügen</button><button type="button" class="btn line small" data-link="off">Link entfernen</button></div>
+    <div class="rte-color" hidden><b>Schriftfarbe</b>${TCOLORS.map(c=>`<button type="button" data-col="${c[0]}" title="${c[1]}" aria-label="${c[1]}" style="background:${c[0]}"></button>`).join('')}
+      <label class="rte-custom" title="Eigene Farbe">Eigene <input type="color" value="#c49b98"></label><button type="button" class="rte-std" data-col="#454545">Standard</button></div>
+    <div class="rte-img" hidden><b>Bildgröße</b><input type="range" min="20" max="100" step="5" aria-label="Bildgröße in Prozent"><output>100 %</output>
+      <span class="rte-img-btns"><button type="button" data-w="33">Klein</button><button type="button" data-w="50">Mittel</button><button type="button" data-w="75">Groß</button><button type="button" data-w="100">Ganze Breite</button><button type="button" data-w="del">Bild entfernen</button></span></div>
     <div class="bar" hidden><i></i></div>
     <div class="rte-area prose" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text">${renderRich(html)||'<p><br></p>'}</div>
     <input type="file" hidden accept="image/*">
@@ -800,6 +825,7 @@ function bindRich(root,n,msg){
     }
     else if(c==='link'){lk.hidden=!lk.hidden;if(!lk.hidden){const a=(getSelection().anchorNode?.parentElement||area).closest('a');lk.querySelector('input').value=a?.getAttribute('href')||'';lk.querySelector('input').focus()}}
     else if(c==='image') file.click();
+    else if(c==='color') cbar.hidden=!cbar.hidden;
     else if(c==='clear'){document.execCommand('removeFormat');document.execCommand('unlink')}
     save();
   };
@@ -836,6 +862,21 @@ function bindRich(root,n,msg){
     else document.execCommand('insertText',false,t);
   });
   area.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length)e.preventDefault()});
+  // Schriftfarbe
+  const cbar=root.querySelector('.rte-color');
+  cbar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+  cbar.onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;restore();document.execCommand('foreColor',false,b.dataset.col);save()};
+  cbar.querySelector('input[type=color]').onchange=e=>{restore();document.execCommand('foreColor',false,e.target.value);save()};
+  // Bildgröße: Bild anklicken, dann Größe wählen
+  const ib=root.querySelector('.rte-img'),rng=ib.querySelector('input'),outp=ib.querySelector('output');let curImg=null;
+  const pick=im=>{area.querySelectorAll('img.sel').forEach(x=>x.classList.remove('sel'));curImg=im;ib.hidden=!im;
+    if(im){im.classList.add('sel');const w=+im.dataset.w||100;rng.value=w;outp.textContent=w+' %'}};
+  const setW=w=>{if(!curImg)return;w=Math.max(20,Math.min(100,+w));if(w>=100){delete curImg.dataset.w;curImg.style.width=''}else{curImg.dataset.w=w;curImg.style.width=w+'%'}rng.value=w;outp.textContent=w+' %'};
+  area.addEventListener('click',e=>pick(e.target.closest('img')));
+  area.addEventListener('keydown',()=>pick(null));
+  rng.oninput=()=>setW(rng.value);
+  ib.querySelector('.rte-img-btns').onclick=e=>{const b=e.target.closest('button');if(!b||!curImg)return;
+    if(b.dataset.w==='del'){curImg.remove();pick(null);return}setW(b.dataset.w)};
   return ()=>cleanHtml(area.innerHTML);
 }
 
@@ -967,7 +1008,7 @@ function editBlock(n,i,fresh,isNew){
       <div class="drop" data-file="${k}" tabindex="0" role="button"><b>${b[k]?'Datei ersetzen':'Datei auswählen'}</b><span class="small" data-fname="${k}">${esc(b.name||(b[k]?'Datei vorhanden':'oder hierher ziehen'))}</span></div>
       <input type="file" hidden data-input="${k}" accept="${ACCEPT[h]}"><div class="bar" hidden data-bar="${k}"><i></i></div>
       ${b[k]&&h==='image'&&fileUrl(b[k])?`<img src="${esc(fileUrl(b[k]))}" alt="" style="max-height:120px;border-radius:12px;object-fit:cover">`:''}</div>`;
-    if(t==='rich') return `<div><span class="flabel">${esc(l)}</span>${richEditor(b.html!=null?b.html:prose(b.text),n)}<span class="small muted" style="font-weight:500;display:block;margin-top:6px">Text markieren, dann Fett, Kursiv, Schriftart oder Link wählen. Bilder landen dort, wo der Cursor steht.</span></div>`;
+    if(t==='rich') return `<div><span class="flabel">${esc(l)}</span>${richEditor(b.html!=null?b.html:prose(b.text),n)}<span class="small muted" style="font-weight:500;display:block;margin-top:6px">Text markieren, dann Fett, Kursiv, Schriftart, Farbe oder Link wählen. Bilder landen dort, wo der Cursor steht – Bild anklicken, um die Größe zu ändern.</span></div>`;
     if(t==='area') return `<label>${esc(l)}<textarea data-k="${k}" rows="7">${esc(b[k]||'')}</textarea>${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`;
     if(t==='select') return `<label>${esc(l)}<select data-k="${k}">${h.map(([v,t])=>`<option value="${v}" ${b[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
     return `<label>${esc(l)}<input type="${t==='url'?'url':'text'}" data-k="${k}" value="${esc(b[k]||'')}" ${t==='url'?'inputmode="url" placeholder="https://…"':''}>${h&&typeof h==='string'?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`;
