@@ -130,6 +130,20 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .palette button:hover{background:var(--paper)}
 dialog{max-height:calc(100vh - 32px);overflow:auto}
 
+/* Vision Board */
+.flabel{font-weight:600;font-size:14px;color:var(--deep);display:block;margin-bottom:8px}
+.v-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.v-actions .btn{font-size:16px}.v-actions svg{width:20px;height:20px;flex:none}
+.v-board{columns:2;column-gap:12px;margin-top:16px}
+@media(min-width:720px){.v-board{columns:3;column-gap:16px}}
+.v-card{display:block;width:100%;break-inside:avoid;margin:0 0 12px;border:0;padding:0;border-radius:20px;overflow:hidden;text-align:center;font:inherit;cursor:pointer;box-shadow:0 14px 26px -22px #8a5f63}
+.v-img{background:#fff}.v-img img{display:block;width:100%;height:auto}
+.v-cap{display:block;padding:10px 12px;font-weight:500;font-size:15px;color:var(--deep)}
+.v-text{padding:26px 18px;font-weight:600;font-size:19px;line-height:1.35}
+.v-colors{display:flex;gap:12px;flex-wrap:wrap}
+.v-colors button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
+.v-colors button.on{outline:3px solid var(--rose);outline-offset:2px}
+
 /* Formulare */
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
 textarea{width:100%;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font:500 16px/1.5 Quicksand,system-ui,sans-serif;color:var(--ink);resize:vertical}
@@ -164,8 +178,8 @@ input[type=text],input[type=email],input[type=password],input[type=url],select{w
 
 /* Leiste unten */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffffff5;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;padding-bottom:8px}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;border:0;border-radius:18px;background:none;color:var(--ink);font-size:14px;font-weight:500;padding:6px 2px}
+.tabbar .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding-top:8px;padding-bottom:8px}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;border:0;border-radius:18px;background:none;color:var(--ink);font-size:13px;font-weight:500;padding:6px 0;min-width:0}
 .tabbar button.on{background:var(--paper)}
 .tabbar svg{width:26px;height:26px}
 
@@ -194,6 +208,7 @@ dialog::backdrop{background:#3b2a2c55}
   <div class="wrap">
     <button data-go="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
     <button data-go="naechte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Nächte</button>
+    <button data-go="vision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/></svg>Vision</button>
     <button data-go="erinnerung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Erinnerung</button>
     <button data-go="hilfe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Hilfe</button>
   </div>
@@ -473,6 +488,9 @@ function viewHome(focus){
       <div class="stack"><a class="btn" href="#nacht-${cur.n}">Jetzt öffnen →</a></div>
     </div>
   </section>
+  <section class="block">
+    <a class="card row" href="#vision" style="text-decoration:none;align-items:center;color:inherit"><span class="ico">${BICON.note}</span><div style="flex:1"><h2 style="margin:0">Dein Vision Board</h2><div class="muted">Bilder und Wünsche für ${visionYear()}</div></div><span aria-hidden="true">→</span></a>
+  </section>
   <section class="block" id="naechte">
     <h2>Deine Nächte</h2>
     <p>Tippe auf eine Kachel, um die Nacht zu öffnen</p>
@@ -498,9 +516,9 @@ function viewHome(focus){
   if(focus) requestAnimationFrame(()=>$(focus)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
-async function signed(paths){
+async function signed(paths,bucket='rauhnaechte'){
   if(!paths.length) return {};
-  const r=await api('/storage/v1/object/sign/rauhnaechte',{method:'POST',body:JSON.stringify({expiresIn:6*3600,paths})});
+  const r=await api('/storage/v1/object/sign/'+bucket,{method:'POST',body:JSON.stringify({expiresIn:6*3600,paths})});
   const out={};(r||[]).forEach(x=>{if(x.signedURL&&!x.error)out[x.path]=CFG.sb+'/storage/v1'+x.signedURL});
   return out;
 }
@@ -848,10 +866,10 @@ function editBlock(n,i,fresh,isNew){
   };
 }
 function mimeGuess(n){n=n.toLowerCase();return n.endsWith('.pdf')?'application/pdf':n.endsWith('.mp3')?'audio/mpeg':n.endsWith('.m4a')?'audio/mp4':n.endsWith('.wav')?'audio/wav':n.endsWith('.mov')?'video/quicktime':n.endsWith('.mp4')?'video/mp4':'application/octet-stream'}
-function putFile(path,f,mime,onp){
+function putFile(path,f,mime,onp,bucket='rauhnaechte'){
   return new Promise(async(res,rej)=>{
     const t=await token();const x=new XMLHttpRequest();
-    x.open('POST',CFG.sb+'/storage/v1/object/rauhnaechte/'+path);
+    x.open('POST',CFG.sb+'/storage/v1/object/'+bucket+'/'+path);
     x.setRequestHeader('apikey',CFG.key);x.setRequestHeader('authorization','Bearer '+t);
     x.setRequestHeader('content-type',mime);x.setRequestHeader('x-upsert','false');
     x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
@@ -859,6 +877,188 @@ function putFile(path,f,mime,onp){
     x.onerror=()=>rej(Error('Verbindung unterbrochen.'));
     x.send(f);
   });
+}
+
+/* ---------------- Vision Board ---------------- */
+const VCOLORS=[['rose','#C49B98','#3b2a2c'],['blush','#D9BCBA','#3b2a2c'],['paper','#F5E9E7','#3b2a2c'],['deep','#3b2a2c','#ffffff'],['white','#ffffff','#3b2a2c']];
+const vcol=k=>VCOLORS.find(c=>c[0]===k)||VCOLORS[0];
+const visionYear=()=>{const d=new Date();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear()};
+let vision=null; // Array der Karten
+const vUrl={};
+
+async function loadVision(){
+  const r=await api('/rest/v1/rauhnacht_vision?select=items&user_id=eq.'+me.id);
+  vision=Array.isArray(r?.[0]?.items)?r[0].items:[];
+}
+async function saveVision(){
+  await api('/rest/v1/rauhnacht_vision?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({user_id:me.id,items:vision,updated_at:new Date().toISOString()})});
+}
+async function signVision(){
+  const now=Date.now(),need=vision.filter(i=>i.path&&!(vUrl[i.path]&&vUrl[i.path].exp>now)).map(i=>i.path);
+  if(!need.length) return;
+  try{const m=await signed(need,'rauhnacht-vision');for(const [k,v] of Object.entries(m)) vUrl[k]={url:v,exp:now+5*3600e3}}catch{}
+}
+
+async function viewVision(){
+  setChrome(true);tab('vision');
+  app.innerHTML=`
+  <section class="hero">
+    <div class="date">Deine Wünsche für ${visionYear()}</div>
+    <h1>Dein<br><b>Vision Board</b></h1>
+    <div class="rule"></div>
+    <p>Sammle Bilder und Worte für das, was im neuen Jahr in Dein Leben kommen darf. Nur Du siehst Dein Board.</p>
+  </section>
+  <div class="v-actions">
+    <button class="btn" id="vAddImg">＋ Bild</button>
+    <button class="btn line" id="vAddText">＋ Wunsch</button>
+  </div>
+  <input type="file" id="vFile" hidden accept="image/*" multiple>
+  <p class="msg" id="vMsg"></p>
+  <div id="vBoard" class="v-board"><p class="msg"><span class="spin"></span> Dein Board wird geladen …</p></div>
+  <div class="stack" id="vExportWrap" hidden><button class="btn line" id="vExport">Als Handy-Hintergrund speichern</button></div>
+  ${legal()}`;
+  window.scrollTo(0,0);
+  const m=$('vMsg');
+  $('vAddImg').onclick=()=>$('vFile').click();
+  $('vFile').onchange=async()=>{const fs=[...$('vFile').files];$('vFile').value='';for(const f of fs) await addVisionImage(f,m)};
+  $('vAddText').onclick=()=>editVisionText(null);
+  $('vExport').onclick=()=>exportVision($('vExport'));
+  try{if(!vision) await loadVision()}catch(e){m.className='msg err';m.textContent='Dein Board konnte nicht geladen werden: '+e.message;$('vBoard').innerHTML='';return}
+  drawVision();
+}
+
+async function drawVision(){
+  await signVision();
+  const el=$('vBoard');if(!el||location.hash!=='#vision') return;
+  $('vExportWrap').hidden=!vision.length;
+  if(!vision.length){el.innerHTML=`<div class="empty" style="column-span:all">Dein Board ist noch leer.<br>Füge Bilder hinzu, die Dich berühren, und schreibe Deine Wünsche auf – zum Beispiel Deine 13 Wünsche für die Rauhnächte.</div>`;return}
+  el.innerHTML=vision.map((it,i)=>{
+    if(it.type==='image'){const u=vUrl[it.path]?.url;
+      return `<button class="v-card v-img" data-i="${i}" aria-label="Bild bearbeiten">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<span class="muted small">Bild nicht erreichbar</span>'}${it.text?`<span class="v-cap">${esc(it.text)}</span>`:''}</button>`}
+    const c=vcol(it.color);
+    return `<button class="v-card v-text" data-i="${i}" style="background:${c[1]};color:${c[2]}">${esc(it.text).replace(/\n/g,'<br>')}</button>`;
+  }).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-i]');if(b) cardMenu(+b.dataset.i)};
+}
+
+function cardMenu(i){
+  const it=vision[i],d=$('dlg');
+  d.innerHTML=`<div class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">${it.type==='image'?'Bild':'Wunsch'}</h2>
+    <button class="btn" id="cmEdit">${it.type==='image'?'Bildunterschrift ändern':'Text und Farbe ändern'}</button>
+    <div class="row" style="gap:10px"><button class="btn line" id="cmUp" ${i?'':'disabled'}>← Nach vorne</button><button class="btn line" id="cmDown" ${i<vision.length-1?'':'disabled'}>Nach hinten →</button></div>
+    <button class="btn line" id="cmDel">Entfernen</button>
+    <button class="back" id="cmClose" style="justify-content:center;margin:0">Schließen</button></div>`;
+  d.showModal();
+  $('cmClose').onclick=()=>d.close();
+  $('cmEdit').onclick=()=>it.type==='image'?editCaption(i):editVisionText(i);
+  const move=async j=>{[vision[i],vision[j]]=[vision[j],vision[i]];d.close();await persist();};
+  $('cmUp').onclick=()=>move(i-1);$('cmDown').onclick=()=>move(i+1);
+  $('cmDel').onclick=async e=>{
+    if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Wirklich entfernen? Nochmal tippen';return}
+    vision.splice(i,1);d.close();await persist();
+    if(it.path) api('/storage/v1/object/rauhnacht-vision/'+it.path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE'}).catch(()=>{});
+  };
+}
+async function persist(){
+  const m=$('vMsg');
+  try{await saveVision();if(m){m.className='msg ok';m.textContent='✓ Gespeichert'}}
+  catch(e){if(m){m.className='msg err';m.textContent='Speichern fehlgeschlagen: '+e.message}}
+  drawVision();
+}
+
+function editVisionText(i){
+  const it=i==null?{type:'text',text:'',color:'rose'}:{...vision[i]};const d=$('dlg');
+  d.innerHTML=`<form id="vtForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">${i==null?'Neuer Wunsch':'Wunsch ändern'}</h2>
+    <label>Dein Wunsch, Wort oder Satz<textarea id="vtText" rows="4" maxlength="300" placeholder="z. B. Ich lebe leicht und voller Vertrauen.">${esc(it.text)}</textarea></label>
+    <div><span class="flabel">Farbe</span><div class="v-colors">${VCOLORS.map(c=>`<button type="button" data-c="${c[0]}" class="${it.color===c[0]?'on':''}" style="background:${c[1]}" aria-label="Farbe ${c[0]}"></button>`).join('')}</div></div>
+    <p class="msg" id="vtMsg"></p>
+    <button class="btn">${i==null?'Hinzufügen':'Übernehmen'}</button><button type="button" class="btn line" id="vtCancel">Abbrechen</button></form>`;
+  if(!d.open) d.showModal();
+  $('vtCancel').onclick=()=>d.close();
+  d.querySelector('.v-colors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;it.color=b.dataset.c;d.querySelectorAll('.v-colors button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('vtForm').onsubmit=async e=>{e.preventDefault();
+    const t=$('vtText').value.replace(/\r/g,'').trim().slice(0,300);
+    if(!t){$('vtMsg').className='msg err';$('vtMsg').textContent='Bitte schreibe etwas auf.';return}
+    it.text=t;if(i==null){it.id=crypto.randomUUID();vision.push(it)}else vision[i]=it;d.close();await persist()};
+}
+function editCaption(i){
+  const it=vision[i],d=$('dlg');
+  d.innerHTML=`<form id="vcForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Bildunterschrift</h2>
+    <label>Text unter dem Bild (optional)<input type="text" id="vcText" maxlength="120" value="${esc(it.text||'')}"></label>
+    <button class="btn">Übernehmen</button><button type="button" class="btn line" id="vcCancel">Abbrechen</button></form>`;
+  if(!d.open) d.showModal();
+  $('vcCancel').onclick=()=>d.close();
+  $('vcForm').onsubmit=async e=>{e.preventDefault();it.text=$('vcText').value.trim().slice(0,120);d.close();await persist()};
+}
+
+// Bilder vor dem Hochladen verkleinern (max. 1600 px), damit es auch mit großen Handyfotos schnell geht
+async function shrink(f){
+  try{
+    const bmp=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    if(b) return {blob:b,ext:'.jpg',mime:'image/jpeg'};
+  }catch{}
+  if(f.size>10*1048576) throw Error('Das Bild ist größer als 10 MB.');
+  const ext=(f.name.match(/\.[a-z0-9]{2,5}$/i)?.[0]||'.jpg').toLowerCase();
+  return {blob:f,ext,mime:f.type||'image/jpeg'};
+}
+async function addVisionImage(f,m){
+  if(!f.type.startsWith('image/')&&!/\.(heic|heif)$/i.test(f.name)){m.className='msg err';m.textContent='Bitte wähle ein Bild (JPG, PNG, WebP).';return}
+  m.className='msg';m.innerHTML='<span class="spin"></span> Bild wird hochgeladen …';
+  try{
+    const {blob,ext,mime}=await shrink(f);
+    const path=`${me.id}/${crypto.randomUUID()}${ext}`;
+    await putFile(path,blob,mime,()=>{},'rauhnacht-vision');
+    vision.push({id:crypto.randomUUID(),type:'image',path});
+    await persist();
+  }catch(e){m.className='msg err';m.textContent=e.message}
+}
+
+/* Export: Board als Bild 1080 × 1920 */
+async function exportVision(btn){
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Bild wird erstellt …';
+  try{
+    await document.fonts?.ready;
+    const W=1080,H=1920,P=56,G=24,top=250;
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#F5E9E7';x.fillRect(0,0,W,H);
+    x.fillStyle='#C49B98';x.textAlign='center';x.font='500 34px Quicksand, sans-serif';
+    x.fillText(('Meine Vision für '+visionYear()).toUpperCase().split('').join(String.fromCharCode(8202)),W/2,130);
+    x.fillStyle='#3b2a2c';x.font='600 64px Quicksand, sans-serif';x.fillText('Vision Board',W/2,205);
+    const imgs=await Promise.all(vision.map(async it=>{
+      if(it.type!=='image') return null;
+      try{const r=await fetch(vUrl[it.path].url);return await createImageBitmap(await r.blob())}catch{return null}}));
+    const cols=vision.length>8?3:2;
+    const wrap=(t,w,font)=>{x.font=font;const out=[];for(const para of t.split('\n')){let line='';for(const word of para.split(/\s+/)){const tryL=line?line+' '+word:word;if(x.measureText(tryL).width>w&&line){out.push(line);line=word}else line=tryL}out.push(line)}return out};
+    const layout=cw=>{const hs=Array(cols).fill(0),pos=[];const fs=Math.round(cw/9);
+      vision.forEach((it,i)=>{let h;
+        if(it.type==='image'){const b=imgs[i];h=b?cw*b.height/b.width:cw*.75;if(it.text)h+=fs*1.6}
+        else{const lines=wrap(it.text,cw-fs*1.6,`600 ${fs}px Quicksand, sans-serif`);h=lines.length*fs*1.3+fs*1.6}
+        const k=hs.indexOf(Math.min(...hs));pos.push({k,y:hs[k],h,fs});hs[k]+=h+G});
+      return {pos,max:Math.max(...hs)-G}};
+    let cw=(W-2*P-(cols-1)*G)/cols,L=layout(cw);const avail=H-top-P;
+    if(L.max>avail){cw=cw*avail/L.max;L=layout(cw)}
+    const x0=(W-(cols*cw+(cols-1)*G))/2, y0=top+Math.max(0,(avail-L.max)/2);
+    const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+    vision.forEach((it,i)=>{const p=L.pos[i],X=x0+p.k*(cw+G),Y=y0+p.y,r=Math.round(cw/12);
+      x.save();
+      if(it.type==='image'){
+        rr(X,Y,cw,p.h,r);x.fillStyle='#fff';x.fill();x.clip();const b=imgs[i];const ih=it.text?p.h-p.fs*1.6:p.h;
+        if(b) x.drawImage(b,X,Y,cw,ih);
+        if(it.text){x.fillStyle='#3b2a2c';x.textAlign='center';x.font=`500 ${Math.round(p.fs*.8)}px Quicksand, sans-serif`;x.fillText(it.text,X+cw/2,Y+ih+p.fs*1.05,cw-20)}
+      }else{const col=vcol(it.color);rr(X,Y,cw,p.h,r);x.fillStyle=col[1];x.fill();
+        x.fillStyle=col[2];x.textAlign='center';const lines=wrap(it.text,cw-p.fs*1.6,`600 ${p.fs}px Quicksand, sans-serif`);
+        lines.forEach((l,j)=>x.fillText(l,X+cw/2,Y+p.fs*.8+p.fs*1.05+j*p.fs*1.3))}
+      x.restore()});
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],'vision-board-'+visionYear()+'.png',{type:'image/png'});
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Mein Vision Board'})}catch{}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  }catch(e){toast('Das Bild konnte nicht erstellt werden: '+e.message)}
+  btn.disabled=false;btn.textContent=old;
 }
 
 /* ---------------- Push ---------------- */
@@ -953,7 +1153,7 @@ function mfaStep(factor){
 }
 async function logout(){
   try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch{}
-  saveSession(null);me=null;location.hash='';route();
+  saveSession(null);me=null;vision=null;location.hash='';route();
 }
 function toast(t){const d=$('dlg');d.innerHTML='';const p=document.createElement('p');p.textContent=t;const b=document.createElement('button');b.className='btn';b.textContent='OK';b.onclick=()=>d.close();d.append(p,b);d.showModal()}
 
@@ -967,6 +1167,7 @@ function render(){
   if(!me) return viewSales();
   if(!hasAccess&&!isAdmin) return viewNoAccess();
   const h=location.hash.slice(1);
+  if(h==='vision'){editMode=null;return viewVision()}
   if(h==='verkaufsseite'&&isAdmin){editMode=null;return viewSalesEditor()}
   const mN=h.match(/^nacht-(\d{1,2})$/);
   if(mN&&+mN[1]<=12) return viewNight(+mN[1]);

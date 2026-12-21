@@ -10,6 +10,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 - Änderungen werden als Entwurf gespeichert und erst mit „Online speichern“ für Käuferinnen sichtbar
 - Zugang nur nach Bezahlung über Stripe Checkout (Preis und Texte der Verkaufsseite in der App einstellbar), danach Anmelde-Link per E-Mail; Zugang ohne Ablaufdatum
 - Push-Erinnerung um 8:00 und 20:00 Uhr (23.12. bis 5.1.), auf dem iPhone nach „Zum Home-Bildschirm“
+- Persönliches Vision Board für jede Käuferin (eigene Bilder und Wünsche, nur für sie sichtbar, als Handy-Hintergrund speicherbar)
 - Bearbeiten nur für Admins der Akademie (Passwort und Bestätigungscode)
 
 ## Aufbau
@@ -21,7 +22,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 | Server-Funktion (`supabase/functions/rauhnacht`) | Supabase Edge Function `rauhnacht` |
 | Zeitsteuerung | `pg_cron`-Jobs `rauhnacht-push-morgens` (07:00 UTC) und `rauhnacht-push-abends` (19:00 UTC) |
 
-`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Danach der Reihe nach `migration-002-verkaufsseite.sql`, `migration-003-preis.sql` und `migration-004-baukasten.sql` und `migration-005-kopf.sql` ausführen. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
+`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Danach der Reihe nach `migration-002-verkaufsseite.sql`, `migration-003-preis.sql` und `migration-004-baukasten.sql` , `migration-005-kopf.sql` und `migration-006-visionboard.sql` ausführen. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
 
 ### Einstellungen der Server-Funktion (Supabase-Secrets)
 
