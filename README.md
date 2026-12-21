@@ -22,7 +22,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 | Server-Funktion (`supabase/functions/rauhnacht`) | Supabase Edge Function `rauhnacht` |
 | Zeitsteuerung | `pg_cron`-Jobs `rauhnacht-push-morgens` (07:00 UTC) und `rauhnacht-push-abends` (19:00 UTC) |
 
-`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Danach der Reihe nach `migration-002-verkaufsseite.sql`, `migration-003-preis.sql` und `migration-004-baukasten.sql` , `migration-005-kopf.sql` und `migration-006-visionboard.sql` ausführen. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
+`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Danach der Reihe nach `migration-002-verkaufsseite.sql`, `migration-003-preis.sql`, `migration-004-baukasten.sql`, `migration-005-kopf.sql` und `migration-006-visionboard.sql` ausführen. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
 
 ### Einstellungen der Server-Funktion (Supabase-Secrets)
 
