@@ -7,7 +7,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 
 - 13 Kacheln: Einstimmung und Nacht 1 bis 12, mit „Heute“-Markierung und Häkchen für erledigte Nächte
 - Pro Nacht PDFs, Videos und Audios (Upload bis 50 MB) oder Video-Links (YouTube, Vimeo)
-- Zugang nur nach Bezahlung: 19 € über Stripe Checkout, danach Anmelde-Link per E-Mail
+- Zugang nur nach Bezahlung über Stripe Checkout (Preis und Texte der Verkaufsseite in der App einstellbar), danach Anmelde-Link per E-Mail; Zugang ohne Ablaufdatum
 - Push-Erinnerung um 8:00 und 20:00 Uhr (23.12. bis 5.1.), auf dem iPhone nach „Zum Home-Bildschirm“
 - Hochladen nur für Admins der Akademie (Passwort und Bestätigungscode)
 

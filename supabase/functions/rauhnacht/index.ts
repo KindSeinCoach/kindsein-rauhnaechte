@@ -9,7 +9,7 @@ const ANON = env.SUPABASE_ANON_KEY;
 const APP = (env.RN_APP_URL ?? '').replace(/\/$/, '');
 const LIVE = env.RN_STRIPE_MODE === 'live';
 const STRIPE_KEY = LIVE ? env.STRIPE_LIVE_SECRET_KEY : env.STRIPE_SECRET_KEY;
-const PRICE_CENTS = 1900;
+const DEFAULT_PRICE_CENTS = 1900;
 const PRODUCT = 'Die 12 Rauhnächte – KindSein';
 
 const json = (body: unknown, status = 200, origin = '') =>
@@ -37,6 +37,13 @@ async function rest(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error(`rest_${r.status}_${(await r.text()).slice(0, 200)}`);
   return r.status === 204 ? null : r.json().catch(() => null);
 }
+// Aktueller Preis aus den Einstellungen der App (von Admins in der App änderbar)
+async function priceCents() {
+  const rows = await rest('rauhnacht_settings?id=eq.1&select=price_cents');
+  const v = Number(rows?.[0]?.price_cents);
+  return Number.isInteger(v) && v >= 100 && v <= 99900 ? v : DEFAULT_PRICE_CENTS;
+}
+
 async function hasAccess(email: string) {
   const rows = await rest(`rauhnacht_access?email=eq.${encodeURIComponent(email)}&select=email`);
   return Array.isArray(rows) && rows.length > 0;
@@ -98,21 +105,23 @@ async function stripe(path: string, params?: Record<string, string>) {
 const isPaid = (s: any) =>
   s && s.metadata?.app === 'rauhnaechte' && s.status === 'complete' &&
   (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') &&
-  s.currency === 'eur' && s.amount_total >= PRICE_CENTS && !!s.livemode === LIVE;
+  s.currency === 'eur' && s.amount_total >= 100 && s.amount_total === Number(s.metadata?.price_cents ?? DEFAULT_PRICE_CENTS) && !!s.livemode === LIVE;
 
 const emailOk = (e: unknown) => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 async function checkout(body: any, origin: string) {
   if (body.consent !== true) return json({ error: 'Bitte bestätige den sofortigen Beginn.' }, 400, origin);
+  const price = await priceCents();
   const p: Record<string, string> = {
     mode: 'payment',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'eur',
-    'line_items[0][price_data][unit_amount]': String(PRICE_CENTS),
+    'line_items[0][price_data][unit_amount]': String(price),
     'line_items[0][price_data][product_data][name]': PRODUCT,
     'line_items[0][price_data][product_data][description]': 'Begleit-App mit Impulsen als PDF, Video und Audio für alle 12 Rauhnächte',
     'metadata[app]': 'rauhnaechte',
     'metadata[early_start]': 'yes',
+    'metadata[price_cents]': String(price),
     'payment_intent_data[metadata][app]': 'rauhnaechte',
     'payment_intent_data[description]': PRODUCT,
     locale: 'de',

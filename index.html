@@ -213,7 +213,7 @@ const SALES_FIELDS=[
   ['title','Überschrift','area','Neue Zeile mit Enter. Wörter zwischen *Sternchen* werden fett.'],
   ['intro','Einleitung','area',''],
   ['label','Kleine Überschrift über dem Preis','text',''],
-  ['priceNote','Text neben dem Preis','text','Der Preis selbst (19 €) ist fest eingestellt.'],
+  ['priceNote','Text neben dem Preis','text',''],
   ['benefits','Was ist enthalten?','area','Ein Punkt pro Zeile.'],
   ['moreTitle','Zusätzlicher Abschnitt: Überschrift (optional)','text','Erscheint unter dem Kaufbereich, z. B. „Was sind die Rauhnächte?“ oder „Über mich“.'],
   ['more','Zusätzlicher Abschnitt: Text (optional)','area','Leere Zeile = neuer Absatz. *Sternchen* = fett.'],
@@ -221,13 +221,16 @@ const SALES_FIELDS=[
   ['buyerText','Bereich „Schon gekauft?“: Text','area',''],
 ];
 let sales={...SALES_DEFAULT};
+let priceCents=1900;
+const euro=c=>(c%100?(c/100).toFixed(2).replace('.',','):String(c/100))+' €';
 async function loadSales(){
   try{
-    const r=await fetch(CFG.sb+'/rest/v1/rauhnacht_settings?select=sales&id=eq.1',{headers:{apikey:CFG.key}});
+    const r=await fetch(CFG.sb+'/rest/v1/rauhnacht_settings?select=sales,price_cents&id=eq.1',{headers:{apikey:CFG.key}});
     const j=r.ok?await r.json():[];
     const v=j?.[0]?.sales||{};
     sales={...SALES_DEFAULT};
     for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
+    const pc=Number(j?.[0]?.price_cents);if(Number.isInteger(pc)&&pc>=100)priceCents=pc;
   }catch{}
 }
 const rich=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
@@ -329,6 +332,7 @@ function legal(){
 function viewSales(note='',preview=null){
   setChrome(false);
   const S=preview||sales;
+  const P=preview?.priceCents??priceCents;
   const items=String(S.benefits||'').split('\n').map(x=>x.trim()).filter(Boolean);
   app.innerHTML=`
   ${preview?`<div class="hint" style="margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b>Vorschau – noch nicht gespeichert</b><button class="btn small" id="pvBack">Zurück zum Bearbeiten</button></div>`:''}
@@ -340,12 +344,12 @@ function viewSales(note='',preview=null){
     <div class="card">
       ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
       <div class="eyebrow">${esc(S.label)}</div>
-      <div class="price"><b>19 €</b><span class="muted">${esc(S.priceNote)}</span></div>
+      <div class="price"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
       ${items.length?`<ul class="list">${items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}
       <form id="buy" class="stack">
         <label class="check"><input type="checkbox" id="consent" required>
           <span>Ich stimme ausdrücklich zu, dass mit der Bereitstellung der digitalen Inhalte sofort begonnen wird. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere. Es gelten die <a href="${CFG.academy}/agb">AGB</a> und die <a href="${CFG.academy}/datenschutz">Datenschutzerklärung</a>.</span></label>
-        <button class="btn" id="buyBtn">Zahlungspflichtig bestellen · 19 €</button>
+        <button class="btn" id="buyBtn">Zahlungspflichtig bestellen · ${esc(euro(P))}</button>
         <p class="msg" id="buyMsg"></p>
       </form>
     </div>
@@ -523,8 +527,9 @@ function viewSalesEditor(draft){
   app.innerHTML=`
   <button class="back" id="back">← Zurück</button>
   <section class="block" style="margin-top:8px"><h2>Verkaufsseite bearbeiten</h2>
-    <p>Das sehen Besucherinnen, bevor sie kaufen. Zustimmungstext und Bestell-Button sind aus rechtlichen Gründen fest.</p>
+    <p>Das sehen Besucherinnen, bevor sie kaufen. Zustimmungstext und Bestell-Button sind aus rechtlichen Gründen fest, der Preis im Button passt sich an.</p>
     <form id="seForm" class="card stack" style="margin-top:0">
+      <label>Preis in Euro<input type="text" id="se_price" inputmode="decimal" value="${esc(euro(S.priceCents??priceCents).replace(' €',''))}"><span class="small muted" style="font-weight:500">Zum Beispiel 19 oder 24,90. Gilt sofort für neue Käufe. Wer schon gekauft hat, behält den Zugang.</span></label>
       ${SALES_FIELDS.map(([k,l,t,h])=>`<label>${esc(l)}${t==='area'?`<textarea id="se_${k}" rows="${k==='more'||k==='benefits'?7:3}">${esc(S[k])}</textarea>`:`<input type="text" id="se_${k}" value="${esc(S[k])}">`}${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`).join('')}
       <button type="button" class="btn line" id="sePreview">Vorschau ansehen</button>
       <button class="btn" id="seSave">Speichern</button>
@@ -532,16 +537,19 @@ function viewSalesEditor(draft){
       <p class="msg" id="seMsg"></p>
     </form>
   </section>${legal()}`;
-  const read=()=>Object.fromEntries(SALES_FIELDS.map(([k])=>[k,$('se_'+k).value.replace(/\r/g,'').slice(0,4000)]));
+  const readPrice=()=>{const t=$('se_price').value.trim().replace(/\s*€$/,'').replace(/\./g,'').replace(',','.');const n=Math.round(Number(t)*100);return /^\d+(\.\d{1,2})?$/.test(t)&&n>=100&&n<=99900?n:null};
+  const read=()=>({...Object.fromEntries(SALES_FIELDS.map(([k])=>[k,$('se_'+k).value.replace(/\r/g,'').slice(0,4000)])),priceCents:readPrice()??priceCents});
   $('back').onclick=()=>{location.hash=''};
   $('sePreview').onclick=()=>viewSales('',read());
-  $('seReset').onclick=()=>{if($('seReset').dataset.sure!=='1'){$('seReset').dataset.sure='1';$('seReset').textContent='Wirklich zurücksetzen? Nochmal tippen';return}viewSalesEditor({...SALES_DEFAULT});$('seMsg').textContent='Standardtexte geladen. Zum Übernehmen auf Speichern tippen.'};
+  $('seReset').onclick=()=>{if($('seReset').dataset.sure!=='1'){$('seReset').dataset.sure='1';$('seReset').textContent='Wirklich zurücksetzen? Nochmal tippen';return}viewSalesEditor({...SALES_DEFAULT,priceCents});$('seMsg').textContent='Standardtexte geladen. Zum Übernehmen auf Speichern tippen.'};
   $('seForm').onsubmit=async e=>{
     e.preventDefault();const m=$('seMsg'),b=$('seSave');b.disabled=true;m.className='msg';m.innerHTML='<span class="spin"></span> Wird gespeichert …';
-    const v=read();
+    const pc=readPrice();
+    if(pc==null){m.className='msg err';m.textContent='Bitte einen Preis zwischen 1 und 999 Euro eingeben, z. B. 19 oder 24,90.';b.disabled=false;return}
+    const {priceCents:_,...v}=read();
     try{
-      await api('/rest/v1/rauhnacht_settings?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:1,sales:v,updated_at:new Date().toISOString()})});
-      sales={...SALES_DEFAULT,...v};m.className='msg ok';m.textContent='Gespeichert. Die Verkaufsseite ist ab sofort aktualisiert.';
+      await api('/rest/v1/rauhnacht_settings?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:1,sales:v,price_cents:pc,updated_at:new Date().toISOString()})});
+      sales={...SALES_DEFAULT,...v};priceCents=pc;m.className='msg ok';m.textContent='Gespeichert. Die Verkaufsseite ist ab sofort aktualisiert, neuer Preis: '+euro(pc)+'.';
     }catch(err){m.className='msg err';m.textContent='Speichern fehlgeschlagen: '+err.message}
     b.disabled=false;
   };
