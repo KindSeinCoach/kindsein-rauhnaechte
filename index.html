@@ -45,6 +45,7 @@ a{color:inherit}
 .hero h1 b{font-weight:600}
 .hero .rule{width:70px;height:3px;border-radius:2px;background:var(--blush);margin:22px 0}
 .hero p{margin:0;font-size:18px;color:var(--soft)}
+.hero p+p{margin-top:12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 14px 30px -26px #8a5f63}
 .hero .card{margin-top:24px}
 .eyebrow{letter-spacing:.2em;text-transform:uppercase;font-size:13px;font-weight:600;color:var(--deep)}
@@ -92,6 +93,8 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 
 /* Formulare */
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
+textarea{width:100%;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font:500 16px/1.5 Quicksand,system-ui,sans-serif;color:var(--ink);resize:vertical}
+.prose p{margin:0 0 12px;font-size:17px}.prose p:last-child{margin:0}
 input[type=text],input[type=email],input[type=password],input[type=url],select{width:100%;min-height:50px;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font-size:16px;font-weight:500}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--soft);line-height:1.5}
 .check input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--rose)}
@@ -195,6 +198,40 @@ const ICON={
  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
 };
 const KIND={pdf:'PDF',video:'Video',audio:'Audio',link:'Video'};
+const SALES_DEFAULT={
+  title:'Die 12 *Rauhnächte*\nmit KindSein',
+  intro:'Zwölf heilige Nächte zwischen den Jahren. Jede Nacht steht für einen Monat Deines neuen Jahres. Diese App begleitet Dich durch jede einzelne davon.',
+  label:'Deine Begleitung',
+  priceNote:'einmalig, inkl. MwSt.',
+  benefits:'Für jede Nacht eine eigene Kachel, dazu Deine Einstimmung\nImpulse, Rituale und Meditationen als PDF, Video und Audio\nErinnerung morgens um 8 Uhr und abends um 20 Uhr, damit Du keine Nacht verpasst\nDauerhafter Zugang: Du kannst alles auch nach den Rauhnächten und in den kommenden Jahren nutzen\nLäuft wie eine App auf Deinem Handy',
+  moreTitle:'',
+  more:'',
+  buyerTitle:'Schon gekauft?',
+  buyerText:'Gib die E-Mail-Adresse ein, mit der Du bezahlt hast. Wir schicken Dir einen Anmelde-Link.'
+};
+const SALES_FIELDS=[
+  ['title','Überschrift','area','Neue Zeile mit Enter. Wörter zwischen *Sternchen* werden fett.'],
+  ['intro','Einleitung','area',''],
+  ['label','Kleine Überschrift über dem Preis','text',''],
+  ['priceNote','Text neben dem Preis','text','Der Preis selbst (19 €) ist fest eingestellt.'],
+  ['benefits','Was ist enthalten?','area','Ein Punkt pro Zeile.'],
+  ['moreTitle','Zusätzlicher Abschnitt: Überschrift (optional)','text','Erscheint unter dem Kaufbereich, z. B. „Was sind die Rauhnächte?“ oder „Über mich“.'],
+  ['more','Zusätzlicher Abschnitt: Text (optional)','area','Leere Zeile = neuer Absatz. *Sternchen* = fett.'],
+  ['buyerTitle','Bereich „Schon gekauft?“: Überschrift','text',''],
+  ['buyerText','Bereich „Schon gekauft?“: Text','area',''],
+];
+let sales={...SALES_DEFAULT};
+async function loadSales(){
+  try{
+    const r=await fetch(CFG.sb+'/rest/v1/rauhnacht_settings?select=sales&id=eq.1',{headers:{apikey:CFG.key}});
+    const j=r.ok?await r.json():[];
+    const v=j?.[0]?.sales||{};
+    sales={...SALES_DEFAULT};
+    for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
+  }catch{}
+}
+const rich=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+const paras=t=>String(t||'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${rich(p).replace(/\n/g,'<br>')}</p>`).join('');
 
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -289,24 +326,22 @@ function legal(){
   return `<div class="legal"><a href="${CFG.academy}/impressum">Impressum</a><a href="${CFG.academy}/datenschutz">Datenschutz</a><a href="${CFG.academy}/agb">AGB</a><a href="${CFG.academy}/widerruf">Widerruf</a></div>`;
 }
 
-function viewSales(note=''){
+function viewSales(note='',preview=null){
   setChrome(false);
+  const S=preview||sales;
+  const items=String(S.benefits||'').split('\n').map(x=>x.trim()).filter(Boolean);
   app.innerHTML=`
+  ${preview?`<div class="hint" style="margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b>Vorschau – noch nicht gespeichert</b><button class="btn small" id="pvBack">Zurück zum Bearbeiten</button></div>`:''}
   <section class="hero">
     <div class="date">${esc(longDate())}</div>
-    <h1>Die 12 <b>Rauhnächte</b><br>mit KindSein</h1>
+    <h1>${rich(S.title).replace(/\n/g,'<br>')}</h1>
     <div class="rule"></div>
-    <p>Zwölf heilige Nächte zwischen den Jahren. Jede Nacht steht für einen Monat Deines neuen Jahres. Diese App begleitet Dich durch jede einzelne davon.</p>
+    ${paras(S.intro)}
     <div class="card">
       ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
-      <div class="eyebrow">Deine Begleitung</div>
-      <div class="price"><b>19 €</b><span class="muted">einmalig, inkl. MwSt.</span></div>
-      <ul class="list">
-        <li>Für jede Nacht eine eigene Kachel, dazu Deine Einstimmung</li>
-        <li>Impulse, Rituale und Meditationen als PDF, Video und Audio</li>
-        <li>Erinnerung morgens um 8 Uhr und abends um 20 Uhr, damit Du keine Nacht verpasst</li>
-        <li>Läuft wie eine App auf Deinem Handy</li>
-      </ul>
+      <div class="eyebrow">${esc(S.label)}</div>
+      <div class="price"><b>19 €</b><span class="muted">${esc(S.priceNote)}</span></div>
+      ${items.length?`<ul class="list">${items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}
       <form id="buy" class="stack">
         <label class="check"><input type="checkbox" id="consent" required>
           <span>Ich stimme ausdrücklich zu, dass mit der Bereitstellung der digitalen Inhalte sofort begonnen wird. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere. Es gelten die <a href="${CFG.academy}/agb">AGB</a> und die <a href="${CFG.academy}/datenschutz">Datenschutzerklärung</a>.</span></label>
@@ -315,9 +350,10 @@ function viewSales(note=''){
       </form>
     </div>
   </section>
+  ${S.moreTitle||S.more?`<section class="block">${S.moreTitle?`<h2>${rich(S.moreTitle)}</h2>`:''}<div class="card prose">${paras(S.more)}</div></section>`:''}
   <section class="block">
-    <h2>Schon gekauft?</h2>
-    <p>Gib die E-Mail-Adresse ein, mit der Du bezahlt hast. Wir schicken Dir einen Anmelde-Link.</p>
+    <h2>${rich(S.buyerTitle)}</h2>
+    ${paras(S.buyerText)}
     <form id="linkForm" class="card stack" style="margin-top:0">
       <label>E-Mail-Adresse<input type="email" id="linkEmail" autocomplete="email" required></label>
       <button class="btn line">Anmelde-Link schicken</button>
@@ -326,6 +362,7 @@ function viewSales(note=''){
     </form>
   </section>
   ${legal()}`;
+  if(preview){$('pvBack').onclick=()=>viewSalesEditor(preview);app.querySelectorAll('form').forEach(f=>f.onsubmit=e=>e.preventDefault());window.scrollTo(0,0);return}
   $('buy').onsubmit=async e=>{
     e.preventDefault();
     const b=$('buyBtn'),m=$('buyMsg');
@@ -400,6 +437,8 @@ function viewHome(focus){
     <p>Tippe auf eine Kachel, um die Nacht zu öffnen</p>
     <div class="tiles">${NIGHTS.map(x=>nightTile(x,t)).join('')}</div>
   </section>
+  ${isAdmin?`<section class="block"><h2>Für Dich als Admin</h2><p>Nur Du siehst diesen Bereich</p>
+    <a class="card row" href="#verkaufsseite" style="text-decoration:none;align-items:center"><span class="ico">${ICON.pdf}</span><div style="flex:1"><h2 style="margin:0">Verkaufsseite bearbeiten</h2><div class="muted">Texte, Vorteile und Zusatzabschnitt</div></div><span aria-hidden="true">→</span></a></section>`:''}
   <section class="block" id="erinnerung">
     <h2>Deine Erinnerung</h2>
     <p>Damit Du keine Rauhnacht vergisst</p>
@@ -476,6 +515,37 @@ async function viewNight(n){
     else body=`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">PDF öffnen</a>`;
     return `<article class="card item"><div class="row"><span class="ico">${ICON[i.kind]}</span><div style="flex:1"><div class="eyebrow" style="font-size:12px">${KIND[i.kind]}</div><h3>${esc(i.title)}</h3></div>${isAdmin?`<button class="del" data-del="${esc(i.id)}" aria-label="Löschen">✕</button>`:''}</div>${body}</article>`;
   }).join('');
+}
+
+function viewSalesEditor(draft){
+  setChrome(true);tab('start');
+  const S=draft||{...sales};
+  app.innerHTML=`
+  <button class="back" id="back">← Zurück</button>
+  <section class="block" style="margin-top:8px"><h2>Verkaufsseite bearbeiten</h2>
+    <p>Das sehen Besucherinnen, bevor sie kaufen. Zustimmungstext und Bestell-Button sind aus rechtlichen Gründen fest.</p>
+    <form id="seForm" class="card stack" style="margin-top:0">
+      ${SALES_FIELDS.map(([k,l,t,h])=>`<label>${esc(l)}${t==='area'?`<textarea id="se_${k}" rows="${k==='more'||k==='benefits'?7:3}">${esc(S[k])}</textarea>`:`<input type="text" id="se_${k}" value="${esc(S[k])}">`}${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`).join('')}
+      <button type="button" class="btn line" id="sePreview">Vorschau ansehen</button>
+      <button class="btn" id="seSave">Speichern</button>
+      <button type="button" class="back" id="seReset" style="justify-content:center;margin:0">Auf Standardtexte zurücksetzen</button>
+      <p class="msg" id="seMsg"></p>
+    </form>
+  </section>${legal()}`;
+  const read=()=>Object.fromEntries(SALES_FIELDS.map(([k])=>[k,$('se_'+k).value.replace(/\r/g,'').slice(0,4000)]));
+  $('back').onclick=()=>{location.hash=''};
+  $('sePreview').onclick=()=>viewSales('',read());
+  $('seReset').onclick=()=>{if($('seReset').dataset.sure!=='1'){$('seReset').dataset.sure='1';$('seReset').textContent='Wirklich zurücksetzen? Nochmal tippen';return}viewSalesEditor({...SALES_DEFAULT});$('seMsg').textContent='Standardtexte geladen. Zum Übernehmen auf Speichern tippen.'};
+  $('seForm').onsubmit=async e=>{
+    e.preventDefault();const m=$('seMsg'),b=$('seSave');b.disabled=true;m.className='msg';m.innerHTML='<span class="spin"></span> Wird gespeichert …';
+    const v=read();
+    try{
+      await api('/rest/v1/rauhnacht_settings?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:1,sales:v,updated_at:new Date().toISOString()})});
+      sales={...SALES_DEFAULT,...v};m.className='msg ok';m.textContent='Gespeichert. Die Verkaufsseite ist ab sofort aktualisiert.';
+    }catch(err){m.className='msg err';m.textContent='Speichern fehlgeschlagen: '+err.message}
+    b.disabled=false;
+  };
+  window.scrollTo(0,0);
 }
 
 async function toggleDone(n){
@@ -681,6 +751,7 @@ function render(){
   if(!me) return viewSales();
   if(!hasAccess&&!isAdmin) return viewNoAccess();
   const h=location.hash.slice(1);
+  if(h==='verkaufsseite'&&isAdmin) return viewSalesEditor();
   const mN=h.match(/^nacht-(\d{1,2})$/);
   if(mN&&+mN[1]<=12) return viewNight(+mN[1]);
   viewHome(['naechte','erinnerung','hilfe'].includes(h)?h:null);
@@ -692,7 +763,7 @@ async function route(){
   if(paid&&/^cs_(test|live)_[A-Za-z0-9]+$/.test(paid)){history.replaceState(null,'',location.pathname);return viewPaid(paid)}
   if(q.get('abgebrochen')) history.replaceState(null,'',location.pathname);
   const back=readAuthHash();
-  await loadMe();
+  await Promise.all([loadMe(),loadSales()]);
   if(me&&(hasAccess||isAdmin)){try{await loadContent()}catch{}}
   render();
   if(typeof back==='string') toast('Der Anmelde-Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.');
