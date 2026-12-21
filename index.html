@@ -106,6 +106,7 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-note>span{flex:none;width:22px;color:var(--rose)}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
+.hero-edit{display:inline-flex;align-items:center;margin-bottom:14px;border:1.5px dashed var(--rose);background:#fff;color:var(--deep);border-radius:18px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px}
 .toolbar{position:sticky;top:84px;z-index:5;margin-top:12px;display:grid;gap:10px;padding:14px 16px}
 .tb-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex;background:var(--paper);border-radius:22px;padding:4px}
@@ -459,6 +460,7 @@ function viewHome(focus){
   setChrome(true);tab('start');
   const t=todayNight(), next=t??(new Date().getMonth()===11?0:null);
   const cur=NIGHTS[next??0];
+  const ch=heroOf(cur.n,heroLive(cur.n));
   app.innerHTML=`
   <section class="hero">
     <div class="date">${esc(longDate())}</div>
@@ -467,7 +469,7 @@ function viewHome(focus){
     <p>Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jede Nacht einen Moment für Dich.</p>
     <div class="card">
       <div class="row"><span class="ico">${cur.n?ICON.moon:ICON.candle}</span>
-        <div><div class="eyebrow">${t!=null?'Deine Nacht heute':'Als Nächstes'}</div><h2>${esc(cur.label)}</h2><div class="muted">${esc(cur.date)}${cur.month?' · Monat '+esc(cur.month):''}</div></div></div>
+        <div><div class="eyebrow">${t!=null?'Deine Nacht heute':'Als Nächstes'}</div><h2>${esc(ch.title)}</h2><div class="muted">${esc(ch.date)}${ch.sub?' · '+esc(ch.sub):''}</div></div></div>
       <div class="stack"><a class="btn" href="#nacht-${cur.n}">Jetzt öffnen →</a></div>
     </div>
   </section>
@@ -589,7 +591,7 @@ const BLOCKS={
 };
 const ACCEPT={image:'image/*',video:'video/*,.mp4,.mov,.m4v,.webm',audio:'audio/*,.mp3,.m4a,.wav,.aac',any:''};
 
-let pages={live:{},draft:{}}, editMode=null; // null | 'edit' | 'preview'
+let pages={live:{},draft:{}}, heroes={live:{},draft:{}}, editMode=null; // null | 'edit' | 'preview'
 let previewWidth='desktop';
 const urlCache={};
 const linkify=h=>h.replace(/(https:\/\/[^\s<]+[^\s<.,;:!?)])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -629,12 +631,17 @@ function blockHtml(b){
 }
 
 async function loadPages(){
-  const r=await api('/rest/v1/rauhnacht_pages?select=night,state,blocks,updated_at');
-  pages={live:{},draft:{}};(r||[]).forEach(x=>{pages[x.state][x.night]=Array.isArray(x.blocks)?x.blocks:[]});
+  const r=await api('/rest/v1/rauhnacht_pages?select=night,state,blocks,hero,updated_at');
+  pages={live:{},draft:{}};heroes={live:{},draft:{}};
+  (r||[]).forEach(x=>{pages[x.state][x.night]=Array.isArray(x.blocks)?x.blocks:[];heroes[x.state][x.night]=x.hero&&typeof x.hero==='object'?x.hero:{}});
 }
 const liveOf=n=>pages.live[n]||[];
 const draftOf=n=>pages.draft[n]||(pages.draft[n]=structuredClone(liveOf(n)));
-const dirty=n=>pages.draft[n]&&JSON.stringify(pages.draft[n])!==JSON.stringify(liveOf(n));
+const heroLive=n=>heroes.live[n]||{};
+const heroDraft=n=>heroes.draft[n]||(heroes.draft[n]=structuredClone(heroLive(n)));
+const dirty=n=>(pages.draft[n]&&JSON.stringify(pages.draft[n])!==JSON.stringify(liveOf(n)))||(heroes.draft[n]&&JSON.stringify(heroes.draft[n])!==JSON.stringify(heroLive(n)));
+const HERO_FIELDS=[['date','Datumszeile'],['title','Titel'],['sub','Zweite Zeile (fett)'],['text','Text','area']];
+function heroOf(n,h){const x=NIGHTS[n];return{date:h.date||x.date,title:h.title||x.label,sub:h.sub??x.month??'',text:h.text||x.text}}
 
 let saveTimer=null;
 function saveDraft(n){
@@ -642,7 +649,7 @@ function saveDraft(n){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
     try{
-      await api('/rest/v1/rauhnacht_pages?on_conflict=night,state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({night:n,state:'draft',blocks:pages.draft[n],updated_at:new Date().toISOString()})});
+      await api('/rest/v1/rauhnacht_pages?on_conflict=night,state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({night:n,state:'draft',blocks:draftOf(n),hero:heroDraft(n),updated_at:new Date().toISOString()})});
       drawToolbar(n);setSaveState('✓ Entwurf gespeichert – noch nicht online');
     }catch(e){drawToolbar(n);setSaveState('Speichern fehlgeschlagen – bitte erneut versuchen',true)}
   },400);
@@ -653,9 +660,9 @@ async function publish(n){
   const b=$('pubBtn');if(b)b.disabled=true;
   try{
     clearTimeout(saveTimer);
-    const blocks=draftOf(n),now=new Date().toISOString();
-    await api('/rest/v1/rauhnacht_pages?on_conflict=night,state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{night:n,state:'draft',blocks,updated_at:now},{night:n,state:'live',blocks,updated_at:now}])});
-    pages.live[n]=structuredClone(blocks);
+    const blocks=draftOf(n),hero=heroDraft(n),now=new Date().toISOString();
+    await api('/rest/v1/rauhnacht_pages?on_conflict=night,state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{night:n,state:'draft',blocks,hero,updated_at:now},{night:n,state:'live',blocks,hero,updated_at:now}])});
+    pages.live[n]=structuredClone(blocks);heroes.live[n]=structuredClone(hero);
     drawToolbar(n);setSaveState('✓ Online gespeichert – alle sehen jetzt diese Version');
   }catch(e){drawToolbar(n);setSaveState('Online speichern fehlgeschlagen: '+e.message,true)}
 }
@@ -663,16 +670,17 @@ async function publish(n){
 /* ---------------- Nacht-Seite ---------------- */
 async function viewNight(n){
   setChrome(true);tab('naechte');
-  const x=NIGHTS[n];
+  const H=heroOf(n,editMode?heroDraft(n):heroLive(n));
   app.innerHTML=`
   <button class="back" id="back">← Alle Nächte</button>
   ${isAdmin?`<div class="card toolbar" id="toolbar"></div>`:''}
   <div id="frame" class="${editMode==='preview'&&previewWidth==='mobile'?'frame-mobile':''}">
-  <section class="hero night-hero" style="margin-top:8px">
-    <div class="date">${esc(x.date)}</div>
-    <h1>${esc(x.label)}${x.month?`<br><b>${esc(x.month)}</b>`:''}</h1>
+  <section class="hero night-hero" style="margin-top:8px;position:relative">
+    ${editMode==='edit'?`<button class="hero-edit" id="heroEdit">✎ Überschrift bearbeiten</button>`:''}
+    <div class="date">${esc(H.date)}</div>
+    <h1>${esc(H.title)}${H.sub?`<br><b>${esc(H.sub)}</b>`:''}</h1>
     <div class="rule"></div>
-    <p>${esc(x.text)}</p>
+    <p>${esc(H.text)}</p>
   </section>
   <div class="blocks" id="blocks"><p class="msg"><span class="spin"></span> Inhalte werden geladen …</p></div>
   </div>
@@ -685,6 +693,7 @@ async function viewNight(n){
   $('back').onclick=()=>{editMode=null;location.hash='#naechte'};
   $('doneBtn').onclick=()=>toggleDone(n);
   if(isAdmin) drawToolbar(n);
+  if($('heroEdit')) $('heroEdit').onclick=()=>editHero(n);
   window.scrollTo(0,0);
   await drawBlocks(n);
 }
@@ -714,7 +723,7 @@ function drawToolbar(n){
   $('pubBtn').onclick=()=>publish(n);
   if($('discard')) $('discard').onclick=e=>{
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Wirklich verwerfen? Nochmal tippen';return}
-    pages.draft[n]=structuredClone(liveOf(n));saveDraft(n);viewNight(n)};
+    pages.draft[n]=structuredClone(liveOf(n));heroes.draft[n]=structuredClone(heroLive(n));saveDraft(n);viewNight(n)};
 }
 
 async function drawBlocks(n){
@@ -742,6 +751,24 @@ async function drawBlocks(n){
   }
   el.onclick=null;
   el.innerHTML=blocks.length?blocks.map(b=>`<div class="vblock">${blockHtml(b)}</div>`).join(''):`<div class="empty">${isAdmin?'Noch keine Inhalte online. Tippe oben auf „Seite bearbeiten“.':'Die Inhalte für diese Nacht werden bald freigeschaltet.'}</div>`;
+}
+
+function editHero(n){
+  const h=heroDraft(n),def=heroOf(n,{}),d=$('dlg');
+  d.innerHTML=`<form id="heForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Überschrift</h2>
+    ${HERO_FIELDS.map(([k,l,t])=>t==='area'
+      ?`<label>${l}<textarea data-h="${k}" rows="4" maxlength="600" placeholder="${esc(def[k])}">${esc(h[k]||'')}</textarea></label>`
+      :`<label>${l}<input type="text" data-h="${k}" maxlength="120" value="${esc(h[k]??'')}" placeholder="${esc(def[k])}"></label>`).join('')}
+    <p class="small muted" style="margin:0">Leeres Feld = Standardtext (grau angezeigt). Die zweite Zeile wird leer gelassen, wenn Du nur ein Leerzeichen eingibst.</p>
+    <button class="btn">Übernehmen</button><button type="button" class="btn line" id="heCancel">Abbrechen</button></form>`;
+  d.showModal();
+  $('heCancel').onclick=()=>d.close();
+  $('heForm').onsubmit=e=>{
+    e.preventDefault();const o={};
+    d.querySelectorAll('[data-h]').forEach(el=>{const k=el.dataset.h,v=el.value.replace(/\r/g,'');
+      if(k==='sub'&&v.length&&!v.trim()) o.sub=''; else if(v.trim()) o[k]=v.trim()});
+    heroes.draft[n]=o;d.close();saveDraft(n);viewNight(n);
+  };
 }
 
 function pickBlock(n,at){
