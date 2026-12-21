@@ -179,6 +179,7 @@ dialog.wide{max-width:760px}
 .rte-color .rte-std{width:auto;border-radius:10px;background:var(--paper)!important;padding:0 10px;font:600 13px Quicksand,sans-serif;color:var(--deep)}
 .rte-custom{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:600;font-size:13px}
 .rte-custom input{width:36px;height:32px;border:0;padding:0;background:none}
+#codeOpen{color:var(--deep);font-weight:600;text-decoration:underline;text-decoration-color:var(--rose);text-underline-offset:4px}
 .code-row{display:flex;gap:10px}.code-row input{flex:1;min-width:0}
 .code-ok{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .price s{font-size:20px;margin-right:2px}
@@ -266,7 +267,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-21-7';
+const BUILD='2026-12-21-8';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -302,7 +303,7 @@ const SALES_DEFAULT={
   moreTitle:'',
   more:'',
   buyerTitle:'Schon gekauft?',
-  buyerText:'Gib die E-Mail-Adresse ein, mit der Du bezahlt hast. Wir schicken Dir einen Anmelde-Link.'
+  buyerText:'Gib die E-Mail-Adresse ein, mit der Du bezahlt hast. Ich schicke Dir einen Anmelde-Link.'
 };
 const SALES_FIELDS=[
   ['title','Überschrift','area','Neue Zeile mit Enter. Wörter zwischen *Sternchen* werden fett.'],
@@ -511,7 +512,7 @@ function viewSales(note='',preview=null){
     b.disabled=true;m.className='msg';m.innerHTML=free?'<span class="spin"></span> Dein Zugang wird freigeschaltet …':'<span class="spin"></span> Du wirst zur sicheren Zahlung weitergeleitet …';
     try{
       if(free){const r=await fn('redeem',{consent:true,code:applied.code,email:$('buyEmail').value.trim(),first_name:name});
-        m.className='msg ok';m.textContent=`Geschafft, ${name}! Dein Zugang ist freigeschaltet. Wir haben Dir einen Anmelde-Link an ${r.to} geschickt. Öffne die E-Mail und tippe auf den Link.`;return}
+        m.className='msg ok';m.textContent=`Geschafft, ${name}! Dein Zugang ist freigeschaltet. Ich habe Dir einen Anmelde-Link an ${r.to} geschickt. Öffne die E-Mail und tippe auf den Link.`;return}
       const r=await fn('checkout',{consent:true,email:me?.email,first_name:name,...(applied?{code:applied.code}:{})});location.href=r.url}
     catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}
   };
@@ -532,11 +533,11 @@ async function requestLink(email,m,btn){
 
 async function viewPaid(sessionId){
   setChrome(false);
-  app.innerHTML=`<section class="hero"><div class="date">Danke!</div><h1>Schön, dass Du<br><b>dabei bist.</b></h1><div class="rule"></div><p id="paidMsg"><span class="spin"></span> Wir schalten Deinen Zugang frei …</p></section>${legal()}`;
+  app.innerHTML=`<section class="hero"><div class="date">Danke!</div><h1>Schön, dass Du<br><b>dabei bist.</b></h1><div class="rule"></div><p id="paidMsg"><span class="spin"></span> Ich schalte Deinen Zugang frei …</p></section>${legal()}`;
   try{
     const r=await fn('login',{session_id:sessionId});
     $('paidMsg').innerHTML='';
-    $('paidMsg').append(`Deine Zahlung ist angekommen. Wir haben Dir einen Anmelde-Link an ${r.to} geschickt. Öffne die E-Mail auf dem Gerät, auf dem Du die App nutzen möchtest, und tippe auf den Link.`);
+    $('paidMsg').append(`Deine Zahlung ist angekommen. Ich habe Dir einen Anmelde-Link an ${r.to} geschickt. Öffne die E-Mail auf dem Gerät, auf dem Du die App nutzen möchtest, und tippe auf den Link.`);
   }catch(err){
     $('paidMsg').textContent=err.message+' Falls Du bezahlt hast, fordere unten auf der Startseite einen Anmelde-Link an.';
   }
@@ -1403,7 +1404,7 @@ async function drawPush(){
   if(sub){try{row=(await api('/rest/v1/rauhnacht_push?select=morning,evening&endpoint=eq.'+encodeURIComponent(sub.endpoint)))?.[0]}catch{}}
   const on=!!(sub&&row);
   c.innerHTML=`<div class="row"><span class="ico">${ICON.bell}</span><div><h2 style="margin-top:0">${on?'Erinnerung ist an':'Erinnerung einschalten'}</h2>
-    <p class="muted" style="margin:0">${on?'Wir erinnern Dich auf diesem Gerät an Deine Rauhnächte.':'Morgens um 8 Uhr Dein Impuls, abends um 20 Uhr Dein Ritual für die Nacht.'}</p></div></div>
+    <p class="muted" style="margin:0">${on?'Ich erinnere Dich auf diesem Gerät an Deine Rauhnächte.':'Morgens um 8 Uhr Dein Impuls, abends um 20 Uhr Dein Ritual für die Nacht.'}</p></div></div>
     ${on?`<div style="margin-top:14px"><label class="switch">Morgens um 8 Uhr<input type="checkbox" id="pMorning" ${row.morning?'checked':''}></label>
       <label class="switch">Abends um 20 Uhr<input type="checkbox" id="pEvening" ${row.evening?'checked':''}></label></div>
       <div class="stack"><button class="btn line" id="pTest">Test-Erinnerung schicken</button><button class="back" id="pOff" style="justify-content:center;margin:0">Erinnerung auf diesem Gerät ausschalten</button></div>`

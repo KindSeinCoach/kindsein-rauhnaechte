@@ -81,7 +81,7 @@ async function quote(raw: unknown, price: number) {
   if (c.valid_until && c.valid_until < today) throw new Nope('Dieser Gutscheincode ist abgelaufen.');
   if (c.max_uses && c.uses >= c.max_uses) throw new Nope('Dieser Gutscheincode wurde schon zu oft eingelöst.');
   const final = c.kind === 'percent' ? Math.round(price * (100 - c.value) / 100) : Math.max(0, price - c.value);
-  if (final > 0 && final < 50) throw new Nope('Mit diesem Gutschein wäre der Betrag zu klein für eine Zahlung. Bitte melde Dich bei uns.');
+  if (final > 0 && final < 50) throw new Nope('Mit diesem Gutschein wäre der Betrag zu klein für eine Zahlung. Bitte melde Dich bei mir.');
   return { code, final, label: c.kind === 'percent' ? `${c.value} % Rabatt` : `${(c.value / 100).toFixed(2).replace('.', ',').replace(',00', '')} € Rabatt` };
 }
 async function checkCode(body: any, origin: string) {
