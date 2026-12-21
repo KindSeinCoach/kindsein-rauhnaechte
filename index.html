@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#454545;--deep:#3b2a2c;--soft:#7a6567;--rose:#C49B98;--blush:#D9BCBA;--paper:#F5E9E7;--line:#efe2e0;--white:#fff;--r:24px}
 *{box-sizing:border-box;min-width:0}
@@ -143,6 +143,27 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .v-colors{display:flex;gap:12px;flex-wrap:wrap}
 .v-colors button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
 .v-colors button.on{outline:3px solid var(--rose);outline-offset:2px}
+
+/* Text-Editor */
+dialog.wide{max-width:760px}
+.rte{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.rte-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:var(--paper);border-bottom:1px solid var(--line)}
+.rte-bar button,.rte-bar select{min-height:38px;border:0;border-radius:10px;background:#fff;color:var(--deep);font:600 14px Quicksand,sans-serif;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
+.rte-bar select{width:auto;min-height:38px;border:0;padding:0 8px}
+.rte-bar svg{width:16px;height:16px;color:var(--rose)}
+.rte-link{display:flex;gap:8px;padding:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.rte-link input{flex:1;min-width:180px;min-height:44px}
+.rte .bar{margin:6px}
+.rte-area{min-height:200px;max-height:50vh;overflow:auto;padding:14px 16px;outline:none}
+.rte-area:focus{box-shadow:inset 0 0 0 2px var(--blush)}
+.prose ul{margin:0 0 12px;padding-left:24px;font-size:17px}.prose li{margin:2px 0}
+.prose ul.dash{list-style:none;padding-left:22px}.prose ul.dash li{position:relative}
+.prose ul.dash li::before{content:"–";position:absolute;left:-18px;color:var(--rose)}
+.prose ul li::marker{color:var(--rose)}
+.prose img{display:block;max-width:100%;height:auto;border-radius:16px;margin:12px auto}
+.f-elegant{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.18em}
+.f-klassisch{font-family:Lora,Georgia,serif}
+.f-hand{font-family:Caveat,cursive;font-size:1.35em;line-height:1.3}
 
 /* Formulare */
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
@@ -597,7 +618,7 @@ const BICON={
 const BLOCKS={
  banner:{label:'Banner',fields:[['path','Bannerbild','file','image'],['title','Text auf dem Banner (optional)','text']]},
  heading:{label:'Überschrift',fields:[['text','Überschrift','text']]},
- text:{label:'Text',fields:[['text','Text','area','Leere Zeile = neuer Absatz. *Sternchen* = fett. Links mit https:// werden anklickbar.']]},
+ text:{label:'Text',fields:[['html','Text','rich']]},
  image:{label:'Bild',fields:[['path','Bild','file','image'],['caption','Bildunterschrift (optional)','text']]},
  video:{label:'Video',fields:[['title','Titel (optional)','text'],['path','Videodatei (MP4, MOV, bis 50 MB)','file','video'],['url','… oder Video-Link (YouTube, Vimeo)','url','Für längere Videos: bei YouTube oder Vimeo „nicht gelistet“ hochladen und hier den Link einfügen.']]},
  audio:{label:'Audio',fields:[['title','Titel (optional)','text'],['path','Audiodatei (MP3, M4A, WAV, bis 50 MB)','file','audio']]},
@@ -618,7 +639,7 @@ const okUrl=u=>/^https:\/\/\S+$/.test(u||'')||/^#nacht-\d{1,2}$/.test(u||'');
 
 async function signAll(blocks){
   const now=Date.now();
-  const need=[...new Set(blocks.map(b=>b.path).filter(p=>p&&!(urlCache[p]&&urlCache[p].exp>now)))];
+  const need=[...new Set(blocks.flatMap(b=>[b.path,...richPaths(b.html)]).filter(p=>p&&!(urlCache[p]&&urlCache[p].exp>now)))];
   if(!need.length) return;
   try{const m=await signed(need);for(const [k,v] of Object.entries(m)) urlCache[k]={url:v,exp:now+5*3600e3}}catch{}
 }
@@ -630,7 +651,7 @@ function blockHtml(b){
   switch(b.type){
     case 'banner': return u?`<div class="b-banner" style="background-image:url('${esc(u)}')">${b.title?`<h2>${esc(b.title)}</h2>`:''}</div>`:missing;
     case 'heading': return `<h2 class="b-h">${rich(b.text)}</h2>`;
-    case 'text': return `<div class="prose b-text">${prose(b.text)}</div>`;
+    case 'text': return `<div class="prose b-text">${b.html!=null?renderRich(b.html):prose(b.text)}</div>`;
     case 'image': return u?`<figure class="b-img"><img src="${esc(u)}" alt="${esc(b.caption||'')}" loading="lazy">${b.caption?`<figcaption>${esc(b.caption)}</figcaption>`:''}</figure>`:missing;
     case 'video': {
       const head=b.title?`<h3 class="b-t">${esc(b.title)}</h3>`:'';
@@ -683,6 +704,137 @@ async function publish(n){
     pages.live[n]=structuredClone(blocks);heroes.live[n]=structuredClone(hero);
     drawToolbar(n);setSaveState('✓ Online gespeichert – alle sehen jetzt diese Version');
   }catch(e){drawToolbar(n);setSaveState('Online speichern fehlgeschlagen: '+e.message,true)}
+}
+
+/* ---------------- Text-Editor (Fett, Kursiv, Schriftart, Link, Aufzählung, Bild) ---------------- */
+const FONTS=[['','Standard','Quicksand'],['f-elegant','Elegant','Cormorant Garamond'],['f-klassisch','Klassisch','Lora'],['f-hand','Handschrift','Caveat']];
+const fontClass=face=>{face=String(face||'').replace(/["']/g,'').split(',')[0].trim().toLowerCase();const f=FONTS.find(x=>x[2].toLowerCase()===face);return f?f[0]:null};
+const okPath=p=>/^nacht-\d{1,2}\/[\w-]+\.[a-z0-9]{2,5}$/i.test(p||'');
+const okHref=u=>okUrl(u)||/^mailto:[^\s<>"]+@[^\s<>"]+$/i.test(u||'');
+// Erlaubt nur wenige, sichere Elemente. Alles andere wird entfernt (Inhalt bleibt).
+function cleanHtml(html){
+  const t=document.createElement('template');t.innerHTML=String(html||'');
+  const out=document.createElement('div');
+  const walk=(src,dst,depth)=>{
+    for(const n of [...src.childNodes]){
+      if(n.nodeType===3){dst.append(n.textContent);continue}
+      if(n.nodeType!==1) continue;
+      const tag=n.tagName;
+      if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|svg|SVG|MATH|NOSCRIPT|HEAD|TITLE|META|LINK|FORM|INPUT|BUTTON|SELECT|TEXTAREA)$/.test(tag)) continue;
+      let el=null;
+      if(tag==='B'||tag==='STRONG') el=document.createElement('b');
+      else if(tag==='I'||tag==='EM') el=document.createElement('i');
+      else if(tag==='BR'){dst.append(document.createElement('br'));continue}
+      else if(tag==='UL'||tag==='OL'){el=document.createElement('ul');if(n.classList.contains('dash'))el.className='dash'}
+      else if(tag==='LI') el=document.createElement('li');
+      else if((tag==='P'||tag==='DIV'||/^H[1-6]$/.test(tag))&&dst===out) el=document.createElement('p');
+      else if(tag==='A'){const h=(n.getAttribute('href')||'').trim();if(okHref(h)){el=document.createElement('a');el.setAttribute('href',h);if(!h.startsWith('#')){el.setAttribute('target','_blank');el.setAttribute('rel','noopener')}}}
+      else if(tag==='IMG'){const p=n.getAttribute('data-path');if(okPath(p)){const im=document.createElement('img');im.setAttribute('data-path',p);im.setAttribute('alt','');dst.append(im)}continue}
+      else if(tag==='FONT'||tag==='SPAN'){
+        const c=tag==='FONT'?fontClass(n.getAttribute('face')):([...n.classList].find(c=>FONTS.some(f=>f[0]&&f[0]===c))||fontClass(n.style.fontFamily));
+        if(c){el=document.createElement('span');el.className=c}
+      }
+      if(el){walk(n,el,depth+1);if(el.childNodes.length||el.tagName==='LI')dst.append(el)}
+      else{
+        // Nicht erlaubtes Element: Inhalt behalten; Blöcke in Absätzen/Listen durch Zeilenumbruch trennen
+        if((tag==='P'||tag==='DIV')&&dst!==out&&dst.childNodes.length) dst.append(document.createElement('br'));
+        walk(n,dst,depth+1);
+      }
+    }
+  };
+  walk(t.content,out,0);
+  // Lose Inhalte oben in Absätze packen
+  const res=document.createElement('div');let cur=null;
+  for(const n of [...out.childNodes]){
+    if(n.nodeType===1&&(n.tagName==='P'||n.tagName==='UL')){cur=null;res.append(n);continue}
+    if(!cur){cur=document.createElement('p');res.append(cur)}
+    cur.append(n);
+  }
+  [...res.children].forEach(p=>{if(p.tagName==='P'&&!p.textContent.trim()&&!p.querySelector('img'))p.remove()});
+  return res.innerHTML.slice(0,60000);
+}
+const richPaths=h=>[...String(h||'').matchAll(/data-path="([^"]+)"/g)].map(m=>m[1]).filter(okPath);
+function renderRich(html){
+  const t=document.createElement('template');t.innerHTML=cleanHtml(html);
+  t.content.querySelectorAll('img[data-path]').forEach(im=>{const u=fileUrl(im.dataset.path);if(u){im.src=u;im.loading='lazy'}else im.remove()});
+  const d=document.createElement('div');d.append(t.content);return d.innerHTML;
+}
+
+function richEditor(html,n){
+  return `<div class="rte">
+    <div class="rte-bar" role="toolbar" aria-label="Textformat">
+      <button type="button" data-cmd="bold" title="Fett"><b>F</b></button>
+      <button type="button" data-cmd="italic" title="Kursiv"><i style="font-family:Georgia,serif">K</i></button>
+      <select data-font title="Schriftart" aria-label="Schriftart">${FONTS.map(f=>`<option value="${f[2]}" style="font-family:'${f[2]}'">${f[1]}</option>`).join('')}</select>
+      <button type="button" data-cmd="dots" title="Aufzählung mit Punkten">• Liste</button>
+      <button type="button" data-cmd="dash" title="Aufzählung mit Strichen">– Liste</button>
+      <button type="button" data-cmd="link" title="Link einfügen">🔗 Link</button>
+      <button type="button" data-cmd="image" title="Bild einfügen">${BICON.image} Bild</button>
+      <button type="button" data-cmd="clear" title="Formatierung entfernen">⌫ Format</button>
+    </div>
+    <div class="rte-link" hidden><input type="url" placeholder="https://… oder #nacht-3" inputmode="url"><button type="button" class="btn small" data-link="ok">Einfügen</button><button type="button" class="btn line small" data-link="off">Link entfernen</button></div>
+    <div class="bar" hidden><i></i></div>
+    <div class="rte-area prose" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text">${renderRich(html)||'<p><br></p>'}</div>
+    <input type="file" hidden accept="image/*">
+  </div>`;
+}
+function bindRich(root,n,msg){
+  const area=root.querySelector('.rte-area'),bar=root.querySelector('.rte-bar'),lk=root.querySelector('.rte-link'),file=root.querySelector('input[type=file]'),prog=root.querySelector('.bar');
+  try{document.execCommand('styleWithCSS',false,false);document.execCommand('defaultParagraphSeparator',false,'p')}catch{}
+  let range=null;
+  const save=()=>{const s=getSelection();if(s.rangeCount&&area.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()};
+  const restore=()=>{area.focus();if(range){const s=getSelection();s.removeAllRanges();s.addRange(range)}};
+  document.addEventListener('selectionchange',save);
+  root.closest('dialog')?.addEventListener('close',()=>document.removeEventListener('selectionchange',save),{once:true});
+  bar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+  const listClass=dash=>{const s=getSelection();let el=s.anchorNode;el=el&&(el.nodeType===1?el:el.parentElement);const ul=el?.closest('ul');if(ul&&area.contains(ul))ul.classList.toggle('dash',dash)};
+  bar.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const c=b.dataset.cmd;restore();
+    if(c==='bold'||c==='italic') document.execCommand(c);
+    else if(c==='dots'||c==='dash'){
+      const s=getSelection();let el=s.anchorNode;el=el&&(el.nodeType===1?el:el.parentElement);const ul=el?.closest('ul');
+      if(ul&&area.contains(ul)&&ul.classList.contains('dash')===(c==='dash')) document.execCommand('insertUnorderedList');
+      else{if(!(ul&&area.contains(ul))) document.execCommand('insertUnorderedList');listClass(c==='dash')}
+    }
+    else if(c==='link'){lk.hidden=!lk.hidden;if(!lk.hidden){const a=(getSelection().anchorNode?.parentElement||area).closest('a');lk.querySelector('input').value=a?.getAttribute('href')||'';lk.querySelector('input').focus()}}
+    else if(c==='image') file.click();
+    else if(c==='clear'){document.execCommand('removeFormat');document.execCommand('unlink')}
+    save();
+  };
+  bar.querySelector('[data-font]').onchange=e=>{restore();document.execCommand('fontName',false,e.target.value);save()};
+  lk.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const inp=lk.querySelector('input');
+    if(b.dataset.link==='off'){restore();document.execCommand('unlink');lk.hidden=true;return}
+    let u=inp.value.trim();if(/^www\./i.test(u))u='https://'+u;
+    if(!okHref(u)){msg.className='msg err';msg.textContent='Der Link muss mit https:// beginnen (oder z. B. #nacht-3).';return}
+    restore();const s=getSelection();
+    if(s.isCollapsed) document.execCommand('insertHTML',false,`<a href="${esc(u)}">${esc(u)}</a>&nbsp;`);
+    else document.execCommand('createLink',false,u);
+    lk.hidden=true;msg.textContent='';save();
+  };
+  lk.querySelector('input').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lk.querySelector('[data-link=ok]').click()}};
+  file.onchange=async()=>{
+    const f=file.files[0];file.value='';if(!f)return;
+    if(!f.type.startsWith('image/')){msg.className='msg err';msg.textContent='Bitte ein Bild wählen (JPG, PNG, WebP).';return}
+    if(f.size>50*1048576){msg.className='msg err';msg.textContent='Das Bild ist größer als 50 MB.';return}
+    const ext=(f.name.match(/\.[a-z0-9]{2,5}$/i)?.[0]||'.jpg').toLowerCase();
+    const path=`nacht-${n}/${crypto.randomUUID()}${ext}`;
+    prog.hidden=false;msg.className='msg';msg.textContent='Bild wird hochgeladen …';root.dataset.busy='1';
+    try{
+      await putFile(path,f,f.type,p=>prog.firstChild.style.width=Math.round(p*100)+'%');
+      await signAll([{path}]);
+      restore();document.execCommand('insertHTML',false,`<img data-path="${esc(path)}" src="${esc(fileUrl(path))}" alt="">`);
+      msg.className='msg ok';msg.textContent='Bild eingefügt.';save();
+    }catch(err){msg.className='msg err';msg.textContent=err.message}
+    prog.hidden=true;delete root.dataset.busy;
+  };
+  area.addEventListener('paste',e=>{
+    e.preventDefault();const h=e.clipboardData.getData('text/html'),t=e.clipboardData.getData('text/plain');
+    if(h) document.execCommand('insertHTML',false,cleanHtml(h));
+    else document.execCommand('insertText',false,t);
+  });
+  area.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length)e.preventDefault()});
+  return ()=>cleanHtml(area.innerHTML);
 }
 
 /* ---------------- Nacht-Seite ---------------- */
@@ -813,6 +965,7 @@ function editBlock(n,i,fresh,isNew){
       <div class="drop" data-file="${k}" tabindex="0" role="button"><b>${b[k]?'Datei ersetzen':'Datei auswählen'}</b><span class="small" data-fname="${k}">${esc(b.name||(b[k]?'Datei vorhanden':'oder hierher ziehen'))}</span></div>
       <input type="file" hidden data-input="${k}" accept="${ACCEPT[h]}"><div class="bar" hidden data-bar="${k}"><i></i></div>
       ${b[k]&&h==='image'&&fileUrl(b[k])?`<img src="${esc(fileUrl(b[k]))}" alt="" style="max-height:120px;border-radius:12px;object-fit:cover">`:''}</div>`;
+    if(t==='rich') return `<div><span class="flabel">${esc(l)}</span>${richEditor(b.html!=null?b.html:prose(b.text),n)}<span class="small muted" style="font-weight:500;display:block;margin-top:6px">Text markieren, dann Fett, Kursiv, Schriftart oder Link wählen. Bilder landen dort, wo der Cursor steht.</span></div>`;
     if(t==='area') return `<label>${esc(l)}<textarea data-k="${k}" rows="7">${esc(b[k]||'')}</textarea>${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`;
     if(t==='select') return `<label>${esc(l)}<select data-k="${k}">${h.map(([v,t])=>`<option value="${v}" ${b[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
     return `<label>${esc(l)}<input type="${t==='url'?'url':'text'}" data-k="${k}" value="${esc(b[k]||'')}" ${t==='url'?'inputmode="url" placeholder="https://…"':''}>${h&&typeof h==='string'?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`;
@@ -822,7 +975,9 @@ function editBlock(n,i,fresh,isNew){
     <p class="msg" id="beMsg"></p>
     <button class="btn" id="beOk">${isNew?'Einfügen':'Übernehmen'}</button><button type="button" class="btn line" id="beCancel">Abbrechen</button></form>`;
   if(!d.open) d.showModal();
+  d.classList.toggle('wide',b.type==='text');
   const m=$('beMsg');let busy=0;
+  const rteRoot=d.querySelector('.rte'),getRich=rteRoot?bindRich(rteRoot,n,m):null;
   $('beCancel').onclick=()=>d.close();
   d.querySelectorAll('[data-file]').forEach(dr=>{
     const k=dr.dataset.file,inp=d.querySelector(`[data-input="${k}"]`),kind=def.fields.find(f=>f[0]===k)[3];
@@ -851,14 +1006,16 @@ function editBlock(n,i,fresh,isNew){
     dr.addEventListener('drop',e=>go(e.dataTransfer.files[0]));
   });
   $('beForm').onsubmit=e=>{
-    e.preventDefault();if(busy)return;
+    e.preventDefault();if(busy||rteRoot?.dataset.busy)return;
+    if(getRich){b.html=getRich();delete b.text}
     d.querySelectorAll('[data-k]').forEach(el=>{b[el.dataset.k]=el.value.replace(/\r/g,'').trim().slice(0,8000)});
     const err=
       (['banner','image','audio','pdf'].includes(b.type)&&!b.path)?'Bitte zuerst eine Datei hochladen.':
       (b.type==='video'&&!b.path&&!b.url)?'Bitte eine Videodatei hochladen oder einen Link einfügen.':
       (b.type==='video'&&b.url&&!/^https:\/\//.test(b.url))?'Der Video-Link muss mit https:// beginnen.':
       (b.type==='button'&&(!b.label||!okUrl(b.url)))?'Bitte Text und einen Link mit https:// (oder #nacht-3) eingeben.':
-      (['heading','text','note'].includes(b.type)&&!b.text)?'Bitte einen Text eingeben.':'';
+      (['heading','note'].includes(b.type)&&!b.text)?'Bitte einen Text eingeben.':
+      (b.type==='text'&&!/<img|[^\s\u00a0]/.test(b.html.replace(/<(?!img)[^>]*>/g,'').replace(/&nbsp;/g,' ')))?'Bitte einen Text eingeben.':'';
     if(err){m.className='msg err';m.textContent=err;return}
     if(b.type==='video'&&b.url) {delete b.path;delete b.name;delete b.mime}
     if(isNew) blocks.splice(i,0,b); else blocks[i]=b;
@@ -1155,6 +1312,7 @@ async function logout(){
   try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch{}
   saveSession(null);me=null;vision=null;location.hash='';route();
 }
+$('dlg').addEventListener('close',()=>$('dlg').classList.remove('wide'));
 function toast(t){const d=$('dlg');d.innerHTML='';const p=document.createElement('p');p.textContent=t;const b=document.createElement('button');b.className='btn';b.textContent='OK';b.onclick=()=>d.close();d.append(p,b);d.showModal()}
 
 /* ---------------- Navigation ---------------- */
