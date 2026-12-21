@@ -179,6 +179,12 @@ dialog.wide{max-width:760px}
 .rte-color .rte-std{width:auto;border-radius:10px;background:var(--paper)!important;padding:0 10px;font:600 13px Quicksand,sans-serif;color:var(--deep)}
 .rte-custom{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:600;font-size:13px}
 .rte-custom input{width:36px;height:32px;border:0;padding:0;background:none}
+.code-row{display:flex;gap:10px}.code-row input{flex:1;min-width:0}
+.code-ok{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.price s{font-size:20px;margin-right:2px}
+.code-name{font-weight:700;font-size:20px;letter-spacing:.08em;color:var(--deep)}
+.code-state{background:var(--paper);color:var(--deep);border-radius:14px;padding:4px 12px;font-weight:600;font-size:13px}
+.code-card.off{opacity:.65}
 /* Formulare */
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
 textarea{width:100%;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font:500 16px/1.5 Quicksand,system-ui,sans-serif;color:var(--ink);resize:vertical}
@@ -260,7 +266,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-21-4';
+const BUILD='2026-12-21-5';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -388,7 +394,27 @@ async function loadMe(){
     api('/rest/v1/rpc/rauhnacht_has_access',{method:'POST',body:'{}'}).catch(()=>false),
     api('/rest/v1/rpc/academy_is_admin',{method:'POST',body:'{}'}).catch(()=>false)]);
   hasAccess=acc===true;isAdmin=adm===true;
-  try{const p=await api('/rest/v1/profiles?select=first_name&id=eq.'+me.id);firstName=(p?.[0]?.first_name||'').trim()}catch{}
+  firstName=String(me.user_metadata?.first_name||'').trim();
+  if(!firstName){try{const p=await api('/rest/v1/profiles?select=first_name&id=eq.'+me.id);firstName=(p?.[0]?.first_name||'').trim()}catch{}}
+  // Beim Kauf eingegebener Vorname (gleiches Gerät) übernehmen, falls das Konto noch keinen hat
+  const pending=store.get('rn.name');
+  if(!firstName&&pending){try{await saveName(pending)}catch{}}
+  if(firstName) store.set('rn.name',null);
+}
+async function saveName(n){
+  n=String(n||'').replace(/[<>"]/g,'').trim().slice(0,60);
+  if(!n) throw Error('Bitte gib Deinen Vornamen ein.');
+  me=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{first_name:n}})});
+  firstName=n;store.set('rn.name',null);
+}
+function nameDialog(){
+  const d=$('dlg');
+  d.innerHTML=`<form id="nmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Wie dürfen wir Dich ansprechen?</h2>
+    <label>Dein Vorname<input type="text" id="nmIn" maxlength="60" autocomplete="given-name" value="${esc(firstName)}"></label>
+    <p class="msg" id="nmMsg"></p><button class="btn">Speichern</button><button type="button" class="btn line" id="nmCancel">Abbrechen</button></form>`;
+  d.showModal();$('nmIn').focus();
+  $('nmCancel').onclick=()=>d.close();
+  $('nmForm').onsubmit=async e=>{e.preventDefault();try{await saveName($('nmIn').value);d.close();render()}catch(err){$('nmMsg').className='msg err';$('nmMsg').textContent=err.message}};
 }
 async function loadContent(){
   const [,dn]=await Promise.all([loadPages(),api('/rest/v1/rauhnacht_done?select=night')]);
@@ -431,9 +457,12 @@ function viewSales(note='',preview=null){
     <div class="card">
       ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
       <div class="eyebrow">${esc(S.label)}</div>
-      <div class="price"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
+      <div class="price" id="priceBox"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
       ${items.length?`<ul class="list">${items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}
-      <form id="buy" class="stack">
+      <form id="buy" class="stack" novalidate>
+        <label>Dein Vorname<input type="text" id="buyName" maxlength="60" autocomplete="given-name" placeholder="Damit wir Dich persönlich begrüßen können"></label>
+        <div id="codeBox"><button type="button" class="back" id="codeOpen" style="margin:0">Du hast einen Gutscheincode?</button></div>
+        <label id="freeMail" hidden>Deine E-Mail-Adresse<input type="email" id="buyEmail" autocomplete="email"></label>
         <label class="check"><input type="checkbox" id="consent" required>
           <span>Ich stimme ausdrücklich zu, dass mit der Bereitstellung der digitalen Inhalte sofort begonnen wird. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere. Es gelten die <a href="${CFG.academy}/agb">AGB</a> und die <a href="${CFG.academy}/datenschutz">Datenschutzerklärung</a>.</span></label>
         <button class="btn" id="buyBtn">Zahlungspflichtig bestellen · ${esc(euro(P))}</button>
@@ -454,12 +483,36 @@ function viewSales(note='',preview=null){
   </section>
   ${legal()}`;
   if(preview){$('pvBack').onclick=()=>viewSalesEditor(preview);app.querySelectorAll('form').forEach(f=>f.onsubmit=e=>e.preventDefault());window.scrollTo(0,0);return}
+  let applied=null; // {code, final_cents, price_cents, label}
+  const drawPrice=()=>{
+    const fin=applied?applied.final_cents:P;
+    $('priceBox').innerHTML=applied?`<s class="muted">${esc(euro(applied.price_cents))}</s><b>${fin?esc(euro(fin)):'0 €'}</b><span class="muted">${esc(applied.label)}</span>`:`<b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span>`;
+    $('buyBtn').textContent=applied&&fin===0?'Kostenlos freischalten':'Zahlungspflichtig bestellen · '+euro(fin);
+    $('freeMail').hidden=!(applied&&fin===0);if(applied&&fin===0&&me?.email&&!$('buyEmail').value)$('buyEmail').value=me.email;
+    $('codeBox').innerHTML=applied?`<div class="hint code-ok"><span>✓ Gutschein <b>${esc(applied.code)}</b> eingelöst</span><button type="button" class="back" id="codeDel" style="margin:0;min-height:32px">entfernen</button></div>`
+      :`<div class="code-row"><input type="text" id="codeIn" maxlength="30" placeholder="Gutscheincode" autocapitalize="characters" autocomplete="off"><button type="button" class="btn line small" id="codeApply">Einlösen</button></div><p class="msg" id="codeMsg"></p>`;
+    if(applied) $('codeDel').onclick=()=>{applied=null;drawPrice()};
+    else{
+      const go=async()=>{const c=$('codeIn').value.trim(),cm=$('codeMsg');if(!c){cm.className='msg err';cm.textContent='Bitte gib einen Code ein.';return}
+        $('codeApply').disabled=true;cm.className='msg';cm.innerHTML='<span class="spin"></span> Code wird geprüft …';
+        try{applied=await fn('code',{code:c});drawPrice()}catch(err){cm.className='msg err';cm.textContent=err.message;$('codeApply').disabled=false}};
+      $('codeApply').onclick=go;$('codeIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+    }
+  };
+  $('codeOpen').onclick=()=>{drawPrice();$('codeIn').focus()};
   $('buy').onsubmit=async e=>{
     e.preventDefault();
-    const b=$('buyBtn'),m=$('buyMsg');
+    const b=$('buyBtn'),m=$('buyMsg'),name=$('buyName').value.replace(/[<>"]/g,'').trim().slice(0,60);
+    if(!name){m.className='msg err';m.textContent='Bitte gib Deinen Vornamen ein.';$('buyName').focus();return}
     if(!$('consent').checked){m.className='msg err';m.textContent='Bitte bestätige zuerst die Zustimmung.';return}
-    b.disabled=true;m.className='msg';m.innerHTML='<span class="spin"></span> Du wirst zur sicheren Zahlung weitergeleitet …';
-    try{const r=await fn('checkout',{consent:true,email:me?.email});location.href=r.url}
+    store.set('rn.name',name);
+    const free=applied&&applied.final_cents===0;
+    if(free&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('buyEmail').value.trim())){m.className='msg err';m.textContent='Bitte gib Deine E-Mail-Adresse ein.';$('buyEmail').focus();return}
+    b.disabled=true;m.className='msg';m.innerHTML=free?'<span class="spin"></span> Dein Zugang wird freigeschaltet …':'<span class="spin"></span> Du wirst zur sicheren Zahlung weitergeleitet …';
+    try{
+      if(free){const r=await fn('redeem',{consent:true,code:applied.code,email:$('buyEmail').value.trim(),first_name:name});
+        m.className='msg ok';m.textContent=`Geschafft, ${name}! Dein Zugang ist freigeschaltet. Wir haben Dir einen Anmelde-Link an ${r.to} geschickt. Öffne die E-Mail und tippe auf den Link.`;return}
+      const r=await fn('checkout',{consent:true,email:me?.email,first_name:name,...(applied?{code:applied.code}:{})});location.href=r.url}
     catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}
   };
   $('linkForm').onsubmit=e=>{e.preventDefault();requestLink($('linkEmail').value,$('linkMsg'),e.submitter)};
@@ -527,13 +580,16 @@ function viewHome(focus){
   <section class="block">
     <a class="card row" href="#vision" style="text-decoration:none;align-items:center;color:inherit"><span class="ico">${BICON.note}</span><div style="flex:1"><h2 style="margin:0">Dein Vision Board</h2><div class="muted">Bilder und Wünsche für ${visionYear()}</div></div><span aria-hidden="true">→</span></a>
   </section>
+  ${firstName?'':`<section class="block"><div class="card"><h2 style="margin:0">Wie dürfen wir Dich ansprechen?</h2><p class="muted" style="margin:6px 0 0">Dann begrüßt Dich die App mit Deinem Namen.</p>
+    <form id="homeName" novalidate class="row" style="margin-top:14px;flex-wrap:wrap"><input type="text" id="homeNameIn" maxlength="60" autocomplete="given-name" placeholder="Dein Vorname" style="flex:1;min-width:180px"><button class="btn small">Speichern</button></form><p class="msg" id="homeNameMsg"></p></div></section>`}
   <section class="block" id="naechte">
     <h2>Deine Nächte</h2>
     <p>Tippe auf eine Kachel, um die Nacht zu öffnen</p>
     <div class="tiles">${NIGHTS.map(x=>nightTile(x,t)).join('')}</div>
   </section>
   ${isAdmin?`<section class="block"><h2>Für Dich als Admin</h2><p>Nur Du siehst diesen Bereich</p>
-    <a class="card row" href="#verkaufsseite" style="text-decoration:none;align-items:center"><span class="ico">${ICON.pdf}</span><div style="flex:1"><h2 style="margin:0">Verkaufsseite bearbeiten</h2><div class="muted">Texte, Vorteile und Zusatzabschnitt</div></div><span aria-hidden="true">→</span></a></section>`:''}
+    <a class="card row" href="#verkaufsseite" style="text-decoration:none;align-items:center"><span class="ico">${ICON.pdf}</span><div style="flex:1"><h2 style="margin:0">Verkaufsseite bearbeiten</h2><div class="muted">Texte, Preis, Vorteile und Zusatzabschnitt</div></div><span aria-hidden="true">→</span></a>
+    <a class="card row" href="#gutscheine" style="text-decoration:none;align-items:center;margin-top:14px"><span class="ico">${BICON.note}</span><div style="flex:1"><h2 style="margin:0">Gutscheincodes</h2><div class="muted">Codes anlegen, Einlösungen sehen</div></div><span aria-hidden="true">→</span></a></section>`:''}
   <section class="block" id="erinnerung">
     <h2>Deine Erinnerung</h2>
     <p>Damit Du keine Rauhnacht vergisst</p>
@@ -544,11 +600,13 @@ function viewHome(focus){
     <p>Du hast eine Frage oder etwas klappt nicht?</p>
     <div class="card"><p style="margin-top:0">Schreib mir gern eine E-Mail an <b>${esc(CFG.contact)}</b>.</p>
       <a class="btn line" href="mailto:${esc(CFG.contact)}?subject=Rauhn%C3%A4chte-App">E-Mail schreiben</a>
-      <div class="stack"><button class="back" id="logout" style="justify-content:center;margin:0">Abmelden</button></div></div>
+      <div class="stack"><button class="back" id="nameEdit" style="justify-content:center;margin:0">${firstName?'Name ändern ('+esc(firstName)+')':'Namen eintragen'}</button><button class="back" id="logout" style="justify-content:center;margin:0">Abmelden</button></div></div>
   </section>
   ${legal()}`;
   drawPush();
   $('logout').onclick=logout;
+  $('nameEdit').onclick=nameDialog;
+  if($('homeName')) $('homeName').onsubmit=async e=>{e.preventDefault();try{await saveName($('homeNameIn').value);render()}catch(err){$('homeNameMsg').className='msg err';$('homeNameMsg').textContent=err.message}};
   if(focus) requestAnimationFrame(()=>$(focus)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
@@ -719,6 +777,70 @@ async function publish(n){
     pages.live[n]=structuredClone(blocks);heroes.live[n]=structuredClone(hero);
     drawToolbar(n);setSaveState('✓ Online gespeichert – alle sehen jetzt diese Version');
   }catch(e){drawToolbar(n);setSaveState('Online speichern fehlgeschlagen: '+e.message,true)}
+}
+
+/* ---------------- Gutscheincodes (Admin) ---------------- */
+async function viewCodes(){
+  setChrome(true);tab('start');
+  app.innerHTML=`<button class="back" id="back">← Zurück</button>
+  <section class="block" style="margin-top:8px"><h2>Gutscheincodes</h2><p>Käuferinnen geben den Code auf der Verkaufsseite ein. Bei 100 % Rabatt wird ohne Zahlung freigeschaltet.</p>
+  <form id="cdForm" novalidate class="card stack" style="margin-top:0">
+    <label>Code<input type="text" id="cdCode" maxlength="30" placeholder="z. B. RAUHNACHT20" autocapitalize="characters" autocomplete="off"><span class="small muted" style="font-weight:500">Nur Buchstaben, Zahlen und Bindestrich. Groß- und Kleinschreibung ist beim Einlösen egal.</span></label>
+    <div class="row" style="gap:12px;flex-wrap:wrap">
+      <label style="flex:1;min-width:150px">Rabatt-Art<select id="cdKind"><option value="percent">Prozent (%)</option><option value="amount">Betrag (€)</option></select></label>
+      <label style="flex:1;min-width:150px">Rabatt<input type="text" id="cdVal" inputmode="decimal" placeholder="z. B. 20"></label></div>
+    <div class="row" style="gap:12px;flex-wrap:wrap">
+      <label style="flex:1;min-width:150px">Wie oft einlösbar? (optional)<input type="text" id="cdMax" inputmode="numeric" placeholder="unbegrenzt"></label>
+      <label style="flex:1;min-width:150px">Gültig bis (optional)<input type="date" id="cdUntil"></label></div>
+    <label>Notiz für Dich (optional)<input type="text" id="cdNote" maxlength="200" placeholder="z. B. Newsletter Dezember"></label>
+    <p class="msg" id="cdMsg"></p>
+    <button class="btn">Code anlegen</button>
+  </form></section>
+  <section class="block"><h2>Deine Codes</h2><div id="cdList" class="stack" style="margin-top:0"><p class="msg"><span class="spin"></span> Wird geladen …</p></div></section>
+  ${legal()}`;
+  $('back').onclick=()=>{location.hash=''};
+  window.scrollTo(0,0);
+  $('cdForm').onsubmit=async e=>{
+    e.preventDefault();const m=$('cdMsg');
+    const code=$('cdCode').value.toUpperCase().replace(/\s+/g,''),kind=$('cdKind').value;
+    const raw=$('cdVal').value.trim().replace(/\s*[€%]$/,'').replace(',','.');const num=Number(raw);
+    const value=kind==='percent'?Math.round(num):Math.round(num*100);
+    const max=$('cdMax').value.trim(),until=$('cdUntil').value;
+    const err=!/^[A-Z0-9-]{3,30}$/.test(code)?'Der Code braucht 3 bis 30 Zeichen: Buchstaben, Zahlen oder Bindestrich.':
+      (!(num>0)||(kind==='percent'&&(value<1||value>100)))?(kind==='percent'?'Bitte einen Rabatt zwischen 1 und 100 % eingeben.':'Bitte einen Betrag in Euro eingeben, z. B. 10 oder 9,90.'):
+      (max&&!/^[1-9]\d{0,5}$/.test(max))?'„Wie oft einlösbar“ bitte als ganze Zahl eingeben oder leer lassen.':'';
+    if(err){m.className='msg err';m.textContent=err;return}
+    const fin=kind==='percent'?Math.round(priceCents*(100-value)/100):Math.max(0,priceCents-value);
+    if(fin>0&&fin<50){m.className='msg err';m.textContent='Mit diesem Rabatt bliebe ein Betrag unter 0,50 €. Den kann Stripe nicht abbuchen. Nimm 100 % oder einen kleineren Rabatt.';return}
+    try{
+      await api('/rest/v1/rauhnacht_codes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code,kind,value,max_uses:max?+max:null,valid_until:until||null,note:$('cdNote').value.trim().slice(0,200)||null})});
+      m.className='msg ok';m.textContent=`Code ${code} ist angelegt. Beim aktuellen Preis kostet es damit ${fin?euro(fin):'nichts'}.`;
+      $('cdForm').reset();drawCodes();
+    }catch(e2){m.className='msg err';m.textContent=/duplicate|23505|already/i.test(e2.message)?'Diesen Code gibt es schon.':e2.message}
+  };
+  drawCodes();
+}
+async function drawCodes(){
+  const el=$('cdList');if(!el)return;
+  let rows=[];try{rows=await api('/rest/v1/rauhnacht_codes?select=*&order=created_at.desc')||[]}catch(e){el.innerHTML=`<p class="msg err">${esc(e.message)}</p>`;return}
+  if(!rows.length){el.innerHTML='<div class="empty">Noch keine Codes angelegt.</div>';return}
+  const today=new Date().toLocaleDateString('sv-SE');
+  el.innerHTML=rows.map(r=>{
+    const off=r.kind==='percent'?r.value+' %':euro(r.value);
+    const fin=r.kind==='percent'?Math.round(priceCents*(100-r.value)/100):Math.max(0,priceCents-r.value);
+    const expired=r.valid_until&&r.valid_until<today,full=r.max_uses&&r.uses>=r.max_uses;
+    const state=!r.active?'Pausiert':expired?'Abgelaufen':full?'Aufgebraucht':'Aktiv';
+    return `<div class="card code-card${state==='Aktiv'?'':' off'}"><div class="row" style="align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="flex:1;min-width:180px"><div class="code-name">${esc(r.code)}</div><div class="muted small">${esc(off)} Rabatt · kostet ${fin?esc(euro(fin)):'nichts'}${r.note?' · '+esc(r.note):''}</div></div>
+      <span class="code-state">${state}</span></div>
+      <div class="muted small" style="margin-top:8px">Eingelöst: <b>${r.uses}</b>${r.max_uses?' von '+r.max_uses:''}${r.valid_until?' · gültig bis '+esc(new Date(r.valid_until+'T12:00').toLocaleDateString('de-DE')):''}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn line small" data-tog="${esc(r.code)}" data-on="${r.active?1:0}">${r.active?'Pausieren':'Wieder aktivieren'}</button><button class="btn line small" data-del="${esc(r.code)}">Löschen</button></div></div>`}).join('');
+  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    try{
+      if(b.dataset.tog){b.disabled=true;await api('/rest/v1/rauhnacht_codes?code=eq.'+encodeURIComponent(b.dataset.tog),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:b.dataset.on!=='1'})});drawCodes()}
+      if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}
+        b.disabled=true;await api('/rest/v1/rauhnacht_codes?code=eq.'+encodeURIComponent(b.dataset.del),{method:'DELETE'});drawCodes()}
+    }catch(err){toast(err.message)}};
 }
 
 /* ---------------- Text-Editor (Fett, Kursiv, Schriftart, Link, Aufzählung, Bild) ---------------- */
@@ -1369,6 +1491,7 @@ function render(){
   if(!hasAccess&&!isAdmin) return viewNoAccess();
   const h=location.hash.slice(1);
   if(h==='vision'){editMode=null;return viewVision()}
+  if(h==='gutscheine'&&isAdmin){editMode=null;return viewCodes()}
   if(h==='verkaufsseite'&&isAdmin){editMode=null;return viewSalesEditor()}
   const mN=h.match(/^nacht-(\d{1,2})$/);
   if(mN&&+mN[1]<=12) return viewNight(+mN[1]);

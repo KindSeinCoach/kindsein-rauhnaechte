@@ -1,5 +1,5 @@
 // Rauhnacht-App: Bezahlung (Stripe Checkout), Login-Link und Push-Erinnerungen.
-// Eine Funktion, mehrere Aktionen: { action: 'checkout' | 'login' | 'vapid' | 'test-push' | 'cron' }.
+// Eine Funktion, mehrere Aktionen: { action: 'checkout' | 'code' | 'redeem' | 'login' | 'vapid' | 'test-push' | 'cron' }.
 import webpush from 'npm:web-push@3.6.7';
 
 const env = Deno.env.toObject();
@@ -49,23 +49,68 @@ async function hasAccess(email: string) {
   return Array.isArray(rows) && rows.length > 0;
 }
 
-async function grant(email: string, s: Record<string, any>) {
-  await rest('rauhnacht_access?on_conflict=email', {
+// Zugang eintragen; ein benutzter Gutschein wird nur beim ersten Eintrag gezählt.
+async function addAccess(row: Record<string, unknown>) {
+  const out = await rest('rauhnacht_access?on_conflict=email', {
     method: 'POST',
-    headers: { Prefer: 'resolution=ignore-duplicates' },
-    body: JSON.stringify({
-      email, stripe_session_id: s.id, amount_cents: s.amount_total, livemode: !!s.livemode,
-      early_start: s.metadata?.early_start === 'yes',
-    }),
+    headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify(row),
+  });
+  if (Array.isArray(out) && out.length && row.code) {
+    await rest('rpc/rauhnacht_code_use', { method: 'POST', body: JSON.stringify({ c: row.code }) }).catch(() => {});
+  }
+}
+async function grant(email: string, s: Record<string, any>) {
+  await addAccess({
+    email, stripe_session_id: s.id, amount_cents: s.amount_total, livemode: !!s.livemode,
+    early_start: s.metadata?.early_start === 'yes', code: s.metadata?.code || null,
   });
 }
 
-async function ensureUser(email: string) {
+// ---------- Gutscheine ----------
+const normCode = (c: unknown) => typeof c === 'string' ? c.toUpperCase().replace(/\s+/g, '') : '';
+const cleanName = (n: unknown) => typeof n === 'string' ? n.replace(/[<>"\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
+class Nope extends Error {}
+async function quote(raw: unknown, price: number) {
+  const code = normCode(raw);
+  if (!/^[A-Z0-9-]{3,30}$/.test(code)) throw new Nope('Diesen Gutscheincode gibt es nicht.');
+  const rows = await rest(`rauhnacht_codes?code=eq.${encodeURIComponent(code)}&select=*`);
+  const c = rows?.[0];
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  if (!c || !c.active) throw new Nope('Diesen Gutscheincode gibt es nicht.');
+  if (c.valid_until && c.valid_until < today) throw new Nope('Dieser Gutscheincode ist abgelaufen.');
+  if (c.max_uses && c.uses >= c.max_uses) throw new Nope('Dieser Gutscheincode wurde schon zu oft eingelöst.');
+  const final = c.kind === 'percent' ? Math.round(price * (100 - c.value) / 100) : Math.max(0, price - c.value);
+  if (final > 0 && final < 50) throw new Nope('Mit diesem Gutschein wäre der Betrag zu klein für eine Zahlung. Bitte melde Dich bei uns.');
+  return { code, final, label: c.kind === 'percent' ? `${c.value} % Rabatt` : `${(c.value / 100).toFixed(2).replace('.', ',').replace(',00', '')} € Rabatt` };
+}
+async function checkCode(body: any, origin: string) {
+  const price = await priceCents();
+  const q = await quote(body.code, price);
+  return json({ ok: true, code: q.code, final_cents: q.final, price_cents: price, label: q.label }, 200, origin);
+}
+// Gutschein über 100 %: ohne Zahlung freischalten
+async function redeem(body: any, origin: string) {
+  if (body.consent !== true) return json({ error: 'Bitte bestätige den sofortigen Beginn.' }, 400, origin);
+  if (!emailOk(body.email)) return json({ error: 'Bitte gib eine gültige E-Mail-Adresse ein.' }, 400, origin);
+  const email = body.email.trim().toLowerCase();
+  const q = await quote(body.code, await priceCents());
+  if (q.final !== 0) return json({ error: 'Mit diesem Gutschein ist noch ein Betrag zu zahlen.' }, 400, origin);
+  if (!(await hasAccess(email))) {
+    await addAccess({ email, amount_cents: 0, livemode: LIVE, early_start: true, granted_by: 'gutschein', code: q.code });
+  }
+  await ensureUser(email, cleanName(body.first_name));
+  await sendLink(email);
+  const [n, d] = email.split('@');
+  return json({ ok: true, sent: true, to: `${n.slice(0, 2)}…@${d}` }, 200, origin);
+}
+
+async function ensureUser(email: string, firstName = '') {
   // Konto anlegen, falls es noch keins gibt (bestehende Akademie-Konten bleiben unverändert).
   const r = await fetch(`${SB}/auth/v1/admin/users`, {
     method: 'POST',
     headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ email, email_confirm: true }),
+    body: JSON.stringify({ email, email_confirm: true, ...(firstName ? { user_metadata: { first_name: firstName } } : {}) }),
   });
   if (r.ok || r.status === 422) return; // 422 = existiert bereits
   const t = await r.text();
@@ -105,13 +150,17 @@ async function stripe(path: string, params?: Record<string, string>) {
 const isPaid = (s: any) =>
   s && s.metadata?.app === 'rauhnaechte' && s.status === 'complete' &&
   (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') &&
-  s.currency === 'eur' && s.amount_total >= 100 && s.amount_total === Number(s.metadata?.price_cents ?? DEFAULT_PRICE_CENTS) && !!s.livemode === LIVE;
+  s.currency === 'eur' && s.amount_total >= 50 && s.amount_total === Number(s.metadata?.price_cents ?? DEFAULT_PRICE_CENTS) && !!s.livemode === LIVE;
 
 const emailOk = (e: unknown) => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 async function checkout(body: any, origin: string) {
   if (body.consent !== true) return json({ error: 'Bitte bestätige den sofortigen Beginn.' }, 400, origin);
-  const price = await priceCents();
+  const list = await priceCents();
+  const q = body.code ? await quote(body.code, list) : null;
+  if (q && q.final === 0) return json({ error: 'Dieser Gutschein schaltet ohne Zahlung frei.' }, 400, origin);
+  const price = q ? q.final : list;
+  const name = cleanName(body.first_name);
   const p: Record<string, string> = {
     mode: 'payment',
     'line_items[0][quantity]': '1',
@@ -122,8 +171,11 @@ async function checkout(body: any, origin: string) {
     'metadata[app]': 'rauhnaechte',
     'metadata[early_start]': 'yes',
     'metadata[price_cents]': String(price),
+    'metadata[list_cents]': String(list),
+    ...(q ? { 'metadata[code]': q.code, 'payment_intent_data[metadata][code]': q.code } : {}),
+    ...(name ? { 'metadata[first_name]': name } : {}),
     'payment_intent_data[metadata][app]': 'rauhnaechte',
-    'payment_intent_data[description]': PRODUCT,
+    'payment_intent_data[description]': q ? `${PRODUCT} (Gutschein ${q.code})` : PRODUCT,
     locale: 'de',
     billing_address_collection: 'required',
     success_url: `${APP}/?bezahlt={CHECKOUT_SESSION_ID}`,
@@ -143,6 +195,7 @@ async function login(body: any, origin: string) {
     email = String(s.customer_details?.email ?? '').toLowerCase();
     if (!emailOk(email)) return json({ error: 'Keine E-Mail-Adresse zur Zahlung gefunden.' }, 422, origin);
     await grant(email, s);
+    await ensureUser(email, cleanName(s.metadata?.first_name));
   } else if (emailOk(body.email)) {
     email = body.email.trim().toLowerCase();
     if (!(await hasAccess(email))) {
@@ -255,6 +308,8 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case 'checkout': return await checkout(body, origin);
+      case 'code': return await checkCode(body, origin);
+      case 'redeem': return await redeem(body, origin);
       case 'login': return await login(body, origin);
       case 'vapid': return json({ key: await vapid() }, 200, origin);
       case 'test-push': return await testPush(req, origin);
@@ -262,6 +317,7 @@ Deno.serve(async (req) => {
       default: return json({ error: 'unknown_action' }, 400, origin);
     }
   } catch (e) {
+    if (e instanceof Nope) return json({ error: e.message }, 400, origin);
     console.error(JSON.stringify({ action: body.action, error: String((e as Error)?.message ?? e) }));
     const code = String((e as Error)?.message ?? '').match(/^[a-z_]+_\d{3}(_[a-z_]+)?/)?.[0] ?? 'internal';
     return json({ error: 'Das hat gerade nicht geklappt. Bitte versuche es gleich noch einmal.', code }, 500, origin);
