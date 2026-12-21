@@ -266,7 +266,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-21-6';
+const BUILD='2026-12-21-7';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -409,7 +409,7 @@ async function saveName(n){
 }
 function nameDialog(){
   const d=$('dlg');
-  d.innerHTML=`<form id="nmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Wie dürfen wir Dich ansprechen?</h2>
+  d.innerHTML=`<form id="nmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Wie darf ich Dich ansprechen?</h2>
     <label>Dein Vorname<input type="text" id="nmIn" maxlength="60" autocomplete="given-name" value="${esc(firstName)}"></label>
     <p class="msg" id="nmMsg"></p><button class="btn">Speichern</button><button type="button" class="btn line" id="nmCancel">Abbrechen</button></form>`;
   d.showModal();$('nmIn').focus();
@@ -460,7 +460,7 @@ function viewSales(note='',preview=null){
       <div class="price" id="priceBox"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
       ${items.length?`<ul class="list">${items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}
       <form id="buy" class="stack" novalidate>
-        <label>Dein Vorname<input type="text" id="buyName" maxlength="60" autocomplete="given-name" placeholder="Damit wir Dich persönlich begrüßen können"></label>
+        <label>Dein Vorname<input type="text" id="buyName" maxlength="60" autocomplete="given-name" placeholder="Damit ich Dich persönlich begrüßen kann"></label>
         <div id="codeBox"><button type="button" class="back" id="codeOpen" style="margin:0">Du hast einen Gutscheincode?</button></div>
         <label id="freeMail" hidden>Deine E-Mail-Adresse<input type="email" id="buyEmail" autocomplete="email"></label>
         <label class="check"><input type="checkbox" id="consent" required>
