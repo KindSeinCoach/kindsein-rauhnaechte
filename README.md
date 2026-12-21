@@ -1,7 +1,7 @@
 # Die 12 Rauhnächte · KindSein
 
 Begleit-App für die 12 Rauhnächte im Design der KindSein Akademie.
-Live: https://kindsein-rauhnaechte.netlify.app
+Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`; Netlify-Schutz „Visitor access“ muss aus bleiben)
 
 ## Was die App kann
 
