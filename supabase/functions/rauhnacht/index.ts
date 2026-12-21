@@ -15,8 +15,11 @@ const PRODUCT = 'Die 12 Rauhnächte – KindSein';
 const json = (body: unknown, status = 200, origin = '') =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...cors(origin) } });
 
+// Erlaubte Adressen der App (alte Netlify-Adresse bleibt beim Domain-Wechsel gültig)
+const ORIGINS = new Set([APP, 'https://rauhnaechte.kindsein.online', 'https://kindsein-rauhnaechte.netlify.app']);
+
 function cors(origin: string) {
-  const ok = origin && (origin === APP || origin.startsWith('http://localhost'));
+  const ok = origin && (ORIGINS.has(origin) || origin.startsWith('http://localhost'));
   return {
     'Access-Control-Allow-Origin': ok ? origin : APP,
     'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
