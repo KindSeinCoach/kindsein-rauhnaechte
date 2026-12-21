@@ -266,7 +266,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-21-5';
+const BUILD='2026-12-21-6';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -580,8 +580,6 @@ function viewHome(focus){
   <section class="block">
     <a class="card row" href="#vision" style="text-decoration:none;align-items:center;color:inherit"><span class="ico">${BICON.note}</span><div style="flex:1"><h2 style="margin:0">Dein Vision Board</h2><div class="muted">Bilder und Wünsche für ${visionYear()}</div></div><span aria-hidden="true">→</span></a>
   </section>
-  ${firstName?'':`<section class="block"><div class="card"><h2 style="margin:0">Wie dürfen wir Dich ansprechen?</h2><p class="muted" style="margin:6px 0 0">Dann begrüßt Dich die App mit Deinem Namen.</p>
-    <form id="homeName" novalidate class="row" style="margin-top:14px;flex-wrap:wrap"><input type="text" id="homeNameIn" maxlength="60" autocomplete="given-name" placeholder="Dein Vorname" style="flex:1;min-width:180px"><button class="btn small">Speichern</button></form><p class="msg" id="homeNameMsg"></p></div></section>`}
   <section class="block" id="naechte">
     <h2>Deine Nächte</h2>
     <p>Tippe auf eine Kachel, um die Nacht zu öffnen</p>
@@ -606,7 +604,6 @@ function viewHome(focus){
   drawPush();
   $('logout').onclick=logout;
   $('nameEdit').onclick=nameDialog;
-  if($('homeName')) $('homeName').onsubmit=async e=>{e.preventDefault();try{await saveName($('homeNameIn').value);render()}catch(err){$('homeNameMsg').className='msg err';$('homeNameMsg').textContent=err.message}};
   if(focus) requestAnimationFrame(()=>$(focus)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
