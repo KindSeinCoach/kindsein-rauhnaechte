@@ -1,1 +1,37 @@
-# kindsein-rauhnaechte
+# Die 12 Rauhnächte · KindSein
+
+Begleit-App für die 12 Rauhnächte im Design der KindSein Akademie.
+Live: https://kindsein-rauhnaechte.netlify.app
+
+## Was die App kann
+
+- 13 Kacheln: Einstimmung und Nacht 1 bis 12, mit „Heute“-Markierung und Häkchen für erledigte Nächte
+- Pro Nacht PDFs, Videos und Audios (Upload bis 50 MB) oder Video-Links (YouTube, Vimeo)
+- Zugang nur nach Bezahlung: 19 € über Stripe Checkout, danach Anmelde-Link per E-Mail
+- Push-Erinnerung um 8:00 und 20:00 Uhr (23.12. bis 5.1.), auf dem iPhone nach „Zum Home-Bildschirm“
+- Hochladen nur für Admins der Akademie (Passwort und Bestätigungscode)
+
+## Aufbau
+
+| Teil | Wo |
+| --- | --- |
+| Web-App (`index.html`, `sw.js`, `manifest.webmanifest`) | Netlify-Seite `kindsein-rauhnaechte` |
+| Datenbank, Speicher, Login | Supabase-Projekt der Akademie, eigene Tabellen `rauhnacht_*` und Bucket `rauhnaechte` |
+| Server-Funktion (`supabase/functions/rauhnacht`) | Supabase Edge Function `rauhnacht` |
+| Zeitsteuerung | `pg_cron`-Jobs `rauhnacht-push-morgens` (07:00 UTC) und `rauhnacht-push-abends` (19:00 UTC) |
+
+`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
+
+### Einstellungen der Server-Funktion (Supabase-Secrets)
+
+- `RN_APP_URL`: Adresse der App
+- `RN_STRIPE_MODE`: `test` oder `live` (wählt `STRIPE_SECRET_KEY` bzw. `STRIPE_LIVE_SECRET_KEY`)
+- `RN_CRON_SECRET`: Passwort der Zeitsteuerung (auch im Supabase-Vault als `rauhnacht_cron_secret`)
+
+Werte gehören nie in dieses Repository.
+
+## Ändern und veröffentlichen
+
+- Web-App: Dateien im Hauptordner ändern und auf Netlify hochladen (z. B. Netlify-Seite mit diesem Repository verbinden).
+- Server-Funktion: `supabase functions deploy rauhnacht --no-verify-jwt`
+- Neue Adresse, z. B. `rauhnaechte.kindsein.online`: in Netlify als Domain eintragen, beim Domain-Anbieter einen CNAME auf `kindsein-rauhnaechte.netlify.app` setzen und die Adresse in Supabase unter Auth → URL-Konfiguration sowie in `RN_APP_URL` ergänzen.

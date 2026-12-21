@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Die 12 Rauhnächte · KindSein</title>
+<meta name="description" content="Deine Begleit-App für die 12 Rauhnächte: Impulse als PDF, Video und Audio für jede Nacht, mit Erinnerung morgens und abends.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rauhnächte">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#454545;--deep:#3b2a2c;--soft:#7a6567;--rose:#C49B98;--blush:#D9BCBA;--paper:#F5E9E7;--line:#efe2e0;--white:#fff;--r:24px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.6 Quicksand,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.out{padding-bottom:0}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px}
+
+/* Kopf */
+.top{position:sticky;top:0;z-index:20;background:#fffffff2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:72px}
+.top img{height:44px;width:auto}
+.top .brand{letter-spacing:.32em;text-transform:uppercase;font-size:13px;font-weight:500}
+.top .grow{flex:1}
+.avatar{width:48px;height:48px;border-radius:50%;border:4px solid var(--paper);background:var(--rose);color:var(--deep);font-weight:600;font-size:18px;display:grid;place-items:center;padding:0}
+
+/* Karten */
+.hero{margin:22px 0;border-radius:32px;padding:30px 24px;background:linear-gradient(160deg,#faf3f2,var(--paper));border:1px solid var(--line);box-shadow:0 20px 40px -32px #8a5f63}
+.date{display:flex;align-items:center;gap:14px;letter-spacing:.22em;text-transform:uppercase;font-size:13px;font-weight:600;color:var(--deep)}
+.date::before{content:"";width:34px;height:2px;background:var(--rose);border-radius:2px}
+.hero h1{font-size:clamp(34px,8vw,48px);font-weight:400;color:var(--rose);margin:18px 0 0;line-height:1.12}
+.hero h1 b{font-weight:600}
+.hero .rule{width:70px;height:3px;border-radius:2px;background:var(--blush);margin:22px 0}
+.hero p{margin:0;font-size:18px;color:var(--soft)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 14px 30px -26px #8a5f63}
+.hero .card{margin-top:24px}
+.eyebrow{letter-spacing:.2em;text-transform:uppercase;font-size:13px;font-weight:600;color:var(--deep)}
+.row{display:flex;gap:16px;align-items:flex-start}
+.ico{flex:none;width:58px;height:58px;border-radius:18px;background:var(--paper);display:grid;place-items:center;color:var(--rose)}
+.ico svg{width:28px;height:28px}
+.card h2{font-size:24px;margin:6px 0 4px;color:var(--ink)}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:30px;border:0;background:var(--rose);color:var(--deep);font-weight:600;font-size:18px;box-shadow:0 12px 26px -16px #8a5f63;text-decoration:none;padding:10px 20px;text-align:center}
+.btn:hover{background:#b98f93}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.line{background:#fff;border:1.5px solid var(--rose);box-shadow:none;font-weight:500;color:var(--ink)}
+.btn.small{min-height:44px;font-size:15px;width:auto}
+.stack{display:grid;gap:12px;margin-top:20px}
+
+section.block{margin:34px 0}
+section.block>h2{font-size:clamp(28px,6vw,36px);font-weight:400}
+section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
+
+/* Kacheln */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 16px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 26px -24px #8a5f63;text-align:center;text-decoration:none;color:var(--ink);font-weight:500;font-size:16px;line-height:1.2;min-height:150px;justify-content:flex-start}
+.tile .ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(160deg,var(--paper),#efdedb)}
+.tile small{display:block;font-size:13px;color:var(--soft);font-weight:500;margin-top:2px}
+.tile.today{border:2px solid var(--rose)}
+.tile .flag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--rose);color:var(--deep);border-radius:10px;padding:2px 8px}
+.tile .ok{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;background:var(--paper);color:var(--rose);display:grid;place-items:center}
+.tile.dim{opacity:.55}
+
+/* Nacht-Seite */
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;padding:0;color:var(--soft);font-weight:500;margin-top:14px}
+.night-hero h1{font-size:clamp(32px,7vw,44px)}
+.items{display:grid;gap:14px;margin-top:22px}
+.item{display:grid;gap:14px}
+.item .row{align-items:center}
+.item h3{font-size:19px;font-weight:600;line-height:1.3}
+.item video,.item iframe{width:100%;border-radius:16px;background:#000;aspect-ratio:16/9;border:0}
+.item video{max-height:70vh;aspect-ratio:auto}
+.item audio{width:100%}
+.del{flex:none;min-width:44px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--soft)}
+.empty{border:1.5px dashed var(--blush);border-radius:var(--r);padding:28px 18px;text-align:center;color:var(--soft)}
+.done-row{display:flex;gap:12px;align-items:center;margin-top:20px}
+
+/* Formulare */
+label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
+input[type=text],input[type=email],input[type=password],input[type=url],select{width:100%;min-height:50px;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font-size:16px;font-weight:500}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--soft);line-height:1.5}
+.check input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--rose)}
+.drop{border:1.5px dashed var(--rose);border-radius:20px;padding:22px 14px;text-align:center;cursor:pointer;color:var(--soft);display:grid;gap:4px}
+.drop.over{background:var(--paper)}
+.drop b{color:var(--ink);font-size:18px}
+.bar{height:6px;border-radius:4px;background:var(--paper);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--rose);transition:width .2s}
+.msg{font-size:15px;color:var(--soft);min-height:1.2em;margin:0}
+.msg.err{color:#9b3d32}
+.msg.ok{color:#2f6b44}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--line);font-weight:500}
+.switch:first-of-type{border-top:0}
+.switch input{width:52px;height:30px;appearance:none;background:var(--line);border-radius:20px;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.switch input:checked{background:var(--rose)}
+.switch input:checked::after{transform:translateX(22px)}
+.hint{background:var(--paper);border-radius:18px;padding:14px 16px;font-size:15px;color:var(--deep)}
+
+/* Verkauf */
+.price{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px}
+.price b{font-size:44px;font-weight:600;color:var(--deep)}
+.list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.list li{display:flex;gap:12px;align-items:flex-start}
+.list li::before{content:"";flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C49B98' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
+.legal{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--soft);padding:28px 0 36px}
+.legal a{color:var(--soft)}
+
+/* Leiste unten */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffffff5;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;padding-bottom:8px}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;border:0;border-radius:18px;background:none;color:var(--ink);font-size:14px;font-weight:500;padding:6px 2px}
+.tabbar button.on{background:var(--paper)}
+.tabbar svg{width:26px;height:26px}
+
+dialog{border:0;border-radius:28px;padding:26px;max-width:420px;width:calc(100% - 32px);box-shadow:0 30px 60px -20px #3b2a2c66}
+dialog::backdrop{background:#3b2a2c55}
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--blush);border-top-color:var(--deep);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="out">
+<header class="top">
+  <div class="wrap">
+    <img src="/logo.png" alt="KindSein – Kinder verstehen" width="108" height="44">
+    <span class="brand">Rauhnächte</span>
+    <span class="grow"></span>
+    <button class="avatar" id="avatar" hidden aria-label="Mein Konto">K</button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <p class="msg" style="padding:40px 0"><span class="spin"></span> Einen Moment …</p>
+</main>
+
+<nav class="tabbar" id="tabbar" hidden aria-label="Navigation">
+  <div class="wrap">
+    <button data-go="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
+    <button data-go="naechte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Nächte</button>
+    <button data-go="erinnerung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Erinnerung</button>
+    <button data-go="hilfe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Hilfe</button>
+  </div>
+</nav>
+
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const CFG={
+  sb:'https://sjixyecpzgnitjpdqwip.supabase.co',
+  key:'sb_publishable_r9Qube4W0aP6kqOr4HOOLQ_011zn4T2',
+  academy:'https://akademie.kindsein.online',
+  contact:'mail@kindsein.online'
+};
+const FN=CFG.sb+'/functions/v1/rauhnacht';
+const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const NIGHTS=[
+ {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
+ {n:1,date:'24. auf 25. Dezember',text:'Die erste Nacht öffnet das Tor. Was möchte in Dir neu geboren werden?'},
+ {n:2,date:'25. auf 26. Dezember',text:'Verbindung zu Deinem inneren Kind und zu den Menschen, die Dich tragen.'},
+ {n:3,date:'26. auf 27. Dezember',text:'Erdung und Vertrauen. Was gibt Dir Halt?'},
+ {n:4,date:'27. auf 28. Dezember',text:'Loslassen und Neubeginn. Was darf im alten Jahr bleiben?'},
+ {n:5,date:'28. auf 29. Dezember',text:'Lebensfreude und Fülle. Was lässt Dein Herz leicht werden?'},
+ {n:6,date:'29. auf 30. Dezember',text:'Rückblick und Versöhnung. Frieden schließen mit dem, was war.'},
+ {n:7,date:'30. auf 31. Dezember',text:'Die Nacht zwischen den Jahren. Stille und Wandlung.'},
+ {n:8,date:'31. Dezember auf 1. Januar',text:'Silvesternacht. Segen und Visionen für das neue Jahr.'},
+ {n:9,date:'1. auf 2. Januar',text:'Weisheit und innere Führung. Worauf willst Du hören?'},
+ {n:10,date:'2. auf 3. Januar',text:'Heilung und Mitgefühl, für Dich und andere.'},
+ {n:11,date:'3. auf 4. Januar',text:'Ahnen und Wurzeln. Dankbarkeit für Deine Herkunft.'},
+ {n:12,date:'4. auf 5. Januar',text:'Vollendung. Die Ernte der zwölf Nächte und der Übergang ins neue Jahr.'},
+].map(x=>({...x,label:x.label||x.n+'. Rauhnacht',month:MONTHS[x.n]||''}));
+const ICON={
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+ candle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="10" width="6" height="11" rx="1"/><path d="M12 10V8M12 2.5c1.6 1.8 1.6 3.4 0 4.5-1.6-1.1-1.6-2.7 0-4.5z"/></svg>',
+ pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>',
+ audio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+ check:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 12l4 4 8-8"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+};
+const KIND={pdf:'PDF',video:'Video',audio:'Audio',link:'Video'};
+
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------------- Sitzung ---------------- */
+let session=store.get('rn.session');
+let me=null, isAdmin=false, hasAccess=false, items=[], done=new Set(), firstName='';
+
+function jwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return{}}}
+function saveSession(s){
+  session=s?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(+s.expires_in||3600)}:null;
+  store.set('rn.session',session);
+}
+let refreshing=null;
+async function token(){
+  if(!session) return null;
+  if(session.expires_at-60>Date.now()/1000) return session.access_token;
+  refreshing??=(async()=>{
+    const r=await fetch(CFG.sb+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'content-type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+    if(!r.ok){saveSession(null);return null}
+    saveSession(await r.json());return session.access_token;
+  })().finally(()=>refreshing=null);
+  return refreshing;
+}
+async function api(path,opt={}){
+  const t=await token();
+  const r=await fetch(CFG.sb+path,{...opt,headers:{apikey:CFG.key,...(t?{authorization:'Bearer '+t}:{}),...(opt.body&&!(opt.body instanceof Blob)?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+  if(r.status===401&&session){saveSession(null);route();throw Error('Bitte melde Dich neu an.')}
+  if(!r.ok){let m='';try{const j=await r.json();m=j.message||j.msg||j.error_description||j.error||''}catch{}throw Error(m||('Fehler '+r.status))}
+  return r.status===204?null:r.json().catch(()=>null);
+}
+async function fn(action,body={}){
+  const t=await token();
+  const r=await fetch(FN,{method:'POST',headers:{apikey:CFG.key,'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify({action,...body})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw Error(j.error||'Das hat gerade nicht geklappt.');
+  return j;
+}
+
+/* Rückkehr aus dem Login-Link (#access_token=…) */
+function readAuthHash(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('access_token')&&h.get('refresh_token')){
+    saveSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:h.get('expires_in')});
+    history.replaceState(null,'',location.pathname);
+    return true;
+  }
+  if(h.get('error_description')){
+    history.replaceState(null,'',location.pathname);
+    return h.get('error_description');
+  }
+  return false;
+}
+
+async function loadMe(){
+  me=null;isAdmin=false;hasAccess=false;
+  if(!await token()) return;
+  try{me=await api('/auth/v1/user')}catch{saveSession(null);return}
+  const [acc,adm]=await Promise.all([
+    api('/rest/v1/rpc/rauhnacht_has_access',{method:'POST',body:'{}'}).catch(()=>false),
+    api('/rest/v1/rpc/academy_is_admin',{method:'POST',body:'{}'}).catch(()=>false)]);
+  hasAccess=acc===true;isAdmin=adm===true;
+  try{const p=await api('/rest/v1/profiles?select=first_name&id=eq.'+me.id);firstName=(p?.[0]?.first_name||'').trim()}catch{}
+}
+async function loadContent(){
+  const [it,dn]=await Promise.all([
+    api('/rest/v1/rauhnacht_items?select=*&order=night,position,created_at'),
+    api('/rest/v1/rauhnacht_done?select=night')]);
+  items=it||[];done=new Set((dn||[]).map(d=>d.night));
+}
+
+/* ---------------- Datum ---------------- */
+function todayNight(){
+  const d=new Date(),m=d.getMonth()+1,day=d.getDate(),h=d.getHours();
+  // Vor 18 Uhr gehört der Tag noch zur Nacht davor
+  if(m===12&&day>=24) return h>=18?day-23:Math.max(day-24,0);
+  if(m===1&&day<=5) return h>=18&&day<=4?day+8:day+7;
+  return null;
+}
+function longDate(){return new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}
+
+/* ---------------- Ansichten ---------------- */
+function setChrome(inside){
+  document.body.classList.toggle('out',!inside);
+  $('tabbar').hidden=!inside;
+  $('avatar').hidden=!me;
+  if(me) $('avatar').textContent=(firstName||me.email||'K')[0].toUpperCase();
+}
+function legal(){
+  return `<div class="legal"><a href="${CFG.academy}/impressum">Impressum</a><a href="${CFG.academy}/datenschutz">Datenschutz</a><a href="${CFG.academy}/agb">AGB</a><a href="${CFG.academy}/widerruf">Widerruf</a></div>`;
+}
+
+function viewSales(note=''){
+  setChrome(false);
+  app.innerHTML=`
+  <section class="hero">
+    <div class="date">${esc(longDate())}</div>
+    <h1>Die 12 <b>Rauhnächte</b><br>mit KindSein</h1>
+    <div class="rule"></div>
+    <p>Zwölf heilige Nächte zwischen den Jahren. Jede Nacht steht für einen Monat Deines neuen Jahres. Diese App begleitet Dich durch jede einzelne davon.</p>
+    <div class="card">
+      ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
+      <div class="eyebrow">Deine Begleitung</div>
+      <div class="price"><b>19 €</b><span class="muted">einmalig, inkl. MwSt.</span></div>
+      <ul class="list">
+        <li>Für jede Nacht eine eigene Kachel, dazu Deine Einstimmung</li>
+        <li>Impulse, Rituale und Meditationen als PDF, Video und Audio</li>
+        <li>Erinnerung morgens um 8 Uhr und abends um 20 Uhr, damit Du keine Nacht verpasst</li>
+        <li>Läuft wie eine App auf Deinem Handy</li>
+      </ul>
+      <form id="buy" class="stack">
+        <label class="check"><input type="checkbox" id="consent" required>
+          <span>Ich stimme ausdrücklich zu, dass mit der Bereitstellung der digitalen Inhalte sofort begonnen wird. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere. Es gelten die <a href="${CFG.academy}/agb">AGB</a> und die <a href="${CFG.academy}/datenschutz">Datenschutzerklärung</a>.</span></label>
+        <button class="btn" id="buyBtn">Zahlungspflichtig bestellen · 19 €</button>
+        <p class="msg" id="buyMsg"></p>
+      </form>
+    </div>
+  </section>
+  <section class="block">
+    <h2>Schon gekauft?</h2>
+    <p>Gib die E-Mail-Adresse ein, mit der Du bezahlt hast. Wir schicken Dir einen Anmelde-Link.</p>
+    <form id="linkForm" class="card stack" style="margin-top:0">
+      <label>E-Mail-Adresse<input type="email" id="linkEmail" autocomplete="email" required></label>
+      <button class="btn line">Anmelde-Link schicken</button>
+      <p class="msg" id="linkMsg"></p>
+      <button type="button" class="back" id="pwOpen" style="margin:0;justify-content:center">Mit Passwort anmelden (Akademie-Konto)</button>
+    </form>
+  </section>
+  ${legal()}`;
+  $('buy').onsubmit=async e=>{
+    e.preventDefault();
+    const b=$('buyBtn'),m=$('buyMsg');
+    if(!$('consent').checked){m.className='msg err';m.textContent='Bitte bestätige zuerst die Zustimmung.';return}
+    b.disabled=true;m.className='msg';m.innerHTML='<span class="spin"></span> Du wirst zur sicheren Zahlung weitergeleitet …';
+    try{const r=await fn('checkout',{consent:true,email:me?.email});location.href=r.url}
+    catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}
+  };
+  $('linkForm').onsubmit=e=>{e.preventDefault();requestLink($('linkEmail').value,$('linkMsg'),e.submitter)};
+  $('pwOpen').onclick=passwordDialog;
+}
+
+async function requestLink(email,m,btn){
+  if(btn)btn.disabled=true;
+  m.className='msg';m.innerHTML='<span class="spin"></span> Einen Moment …';
+  try{
+    const r=await fn('login',{email:email.trim()});
+    m.className='msg ok';
+    m.textContent=r.sent?`Schau in Dein Postfach (${r.to}). Tippe dort auf den Link, dann bist Du drin.`:'Wenn zu dieser Adresse ein Kauf gehört, ist der Link jetzt unterwegs. Schau auch im Spam-Ordner nach.';
+  }catch(err){m.className='msg err';m.textContent=err.message}
+  if(btn)btn.disabled=false;
+}
+
+async function viewPaid(sessionId){
+  setChrome(false);
+  app.innerHTML=`<section class="hero"><div class="date">Danke!</div><h1>Schön, dass Du<br><b>dabei bist.</b></h1><div class="rule"></div><p id="paidMsg"><span class="spin"></span> Wir schalten Deinen Zugang frei …</p></section>${legal()}`;
+  try{
+    const r=await fn('login',{session_id:sessionId});
+    $('paidMsg').innerHTML='';
+    $('paidMsg').append(`Deine Zahlung ist angekommen. Wir haben Dir einen Anmelde-Link an ${r.to} geschickt. Öffne die E-Mail auf dem Gerät, auf dem Du die App nutzen möchtest, und tippe auf den Link.`);
+  }catch(err){
+    $('paidMsg').textContent=err.message+' Falls Du bezahlt hast, fordere unten auf der Startseite einen Anmelde-Link an.';
+  }
+  history.replaceState(null,'',location.pathname);
+}
+
+function viewNoAccess(){
+  setChrome(false);
+  viewSales('');
+  const h=app.querySelector('.hero .card');
+  const p=document.createElement('p');p.className='hint';p.style.marginBottom='16px';
+  p.textContent=`Du bist als ${me.email} angemeldet. Für dieses Konto sind die Rauhnächte noch nicht freigeschaltet.`;
+  h.prepend(p);
+}
+
+function nightTile(x,today){
+  const c=items.filter(i=>i.night===x.n).length;
+  return `<a class="tile${x.n===today?' today':''}" href="#nacht-${x.n}">
+    ${x.n===today?'<span class="flag">Heute</span>':''}${done.has(x.n)?`<span class="ok" title="Erledigt">${ICON.check}</span>`:''}
+    <span class="ico">${x.n?ICON.moon:ICON.candle}</span>
+    <span>${x.n?x.n+'. Nacht':'Einstimmung'}<small>${x.n?esc(x.month):'Vorbereitung'}${isAdmin?` · ${c}`:''}</small></span></a>`;
+}
+
+function viewHome(focus){
+  setChrome(true);tab('start');
+  const t=todayNight(), next=t??(new Date().getMonth()===11?0:null);
+  const cur=NIGHTS[next??0];
+  app.innerHTML=`
+  <section class="hero">
+    <div class="date">${esc(longDate())}</div>
+    <h1>Schön, dass Du<br>da bist${firstName?`, <b>${esc(firstName)}.</b>`:'.'}</h1>
+    <div class="rule"></div>
+    <p>Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jede Nacht einen Moment für Dich.</p>
+    <div class="card">
+      <div class="row"><span class="ico">${cur.n?ICON.moon:ICON.candle}</span>
+        <div><div class="eyebrow">${t!=null?'Deine Nacht heute':'Als Nächstes'}</div><h2>${esc(cur.label)}</h2><div class="muted">${esc(cur.date)}${cur.month?' · Monat '+esc(cur.month):''}</div></div></div>
+      <div class="stack"><a class="btn" href="#nacht-${cur.n}">Jetzt öffnen →</a></div>
+    </div>
+  </section>
+  <section class="block" id="naechte">
+    <h2>Deine Nächte</h2>
+    <p>Tippe auf eine Kachel, um die Nacht zu öffnen</p>
+    <div class="tiles">${NIGHTS.map(x=>nightTile(x,t)).join('')}</div>
+  </section>
+  <section class="block" id="erinnerung">
+    <h2>Deine Erinnerung</h2>
+    <p>Damit Du keine Rauhnacht vergisst</p>
+    <div class="card" id="pushCard"></div>
+  </section>
+  <section class="block" id="hilfe">
+    <h2>Hilfe &amp; Kontakt</h2>
+    <p>Du hast eine Frage oder etwas klappt nicht?</p>
+    <div class="card"><p style="margin-top:0">Schreib mir gern eine E-Mail an <b>${esc(CFG.contact)}</b>.</p>
+      <a class="btn line" href="mailto:${esc(CFG.contact)}?subject=Rauhn%C3%A4chte-App">E-Mail schreiben</a>
+      <div class="stack"><button class="back" id="logout" style="justify-content:center;margin:0">Abmelden</button></div></div>
+  </section>
+  ${legal()}`;
+  drawPush();
+  $('logout').onclick=logout;
+  if(focus) requestAnimationFrame(()=>$(focus)?.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+
+async function signed(paths){
+  if(!paths.length) return {};
+  const r=await api('/storage/v1/object/sign/rauhnaechte',{method:'POST',body:JSON.stringify({expiresIn:6*3600,paths})});
+  const out={};(r||[]).forEach(x=>{if(x.signedURL&&!x.error)out[x.path]=CFG.sb+'/storage/v1'+x.signedURL});
+  return out;
+}
+function embed(url){
+  try{const u=new URL(url);
+    if(/youtube\.com$|youtu\.be$/.test(u.hostname.replace(/^www\./,''))){
+      const id=u.hostname.includes('youtu.be')?u.pathname.slice(1):u.searchParams.get('v')||u.pathname.split('/').pop();
+      if(/^[\w-]{6,20}$/.test(id)) return 'https://www.youtube-nocookie.com/embed/'+id;
+    }
+    if(/vimeo\.com$/.test(u.hostname.replace(/^(www|player)\./,''))){
+      const id=u.pathname.split('/').filter(Boolean).find(p=>/^\d+$/.test(p));
+      if(id) return 'https://player.vimeo.com/video/'+id;
+    }
+  }catch{}
+  return null;
+}
+
+async function viewNight(n){
+  setChrome(true);tab('naechte');
+  const x=NIGHTS[n];
+  const mine=items.filter(i=>i.night===n);
+  app.innerHTML=`
+  <button class="back" id="back">← Alle Nächte</button>
+  <section class="hero night-hero" style="margin-top:8px">
+    <div class="date">${esc(x.date)}</div>
+    <h1>${esc(x.label)}${x.month?`<br><b>${esc(x.month)}</b>`:''}</h1>
+    <div class="rule"></div>
+    <p>${esc(x.text)}</p>
+  </section>
+  <div class="items" id="items">${mine.length?'<p class="msg"><span class="spin"></span> Inhalte werden geladen …</p>':`<div class="empty">${isAdmin?'Noch keine Inhalte. Lade unten Deine PDFs, Videos und Audios hoch.':'Die Inhalte für diese Nacht werden bald freigeschaltet.'}</div>`}</div>
+  <div class="done-row"><button class="btn ${done.has(n)?'line':''}" id="doneBtn">${done.has(n)?'✓ Erledigt':'Als erledigt markieren'}</button></div>
+  <div class="done-row">
+    ${n>0?`<a class="btn line small" style="flex:1" href="#nacht-${n-1}">← ${n-1?n-1+'. Nacht':'Einstimmung'}</a>`:''}
+    ${n<12?`<a class="btn line small" style="flex:1" href="#nacht-${n+1}">${n+1}. Nacht →</a>`:''}
+  </div>
+  ${isAdmin?adminPanel(n):''}
+  ${legal()}`;
+  $('back').onclick=()=>{location.hash='#naechte'};
+  $('doneBtn').onclick=()=>toggleDone(n);
+  if(isAdmin) bindAdmin(n);
+  window.scrollTo(0,0);
+  if(!mine.length) return;
+  let urls={};
+  try{urls=await signed(mine.filter(i=>i.path).map(i=>i.path))}catch{}
+  if(location.hash!=='#nacht-'+n) return;
+  $('items').innerHTML=mine.map(i=>{
+    const u=i.path?urls[i.path]:i.url;
+    let body='';
+    if(!u) body='<p class="msg err">Datei gerade nicht erreichbar. Bitte lade die Seite neu.</p>';
+    else if(i.kind==='video') body=`<video controls playsinline preload="metadata" src="${esc(u)}"></video>`;
+    else if(i.kind==='audio') body=`<audio controls preload="metadata" src="${esc(u)}"></audio>`;
+    else if(i.kind==='link'){const e=embed(u);body=e?`<iframe src="${esc(e)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="${esc(i.title)}"></iframe>`:`<a class="btn line" href="${esc(u)}" target="_blank" rel="noopener">Video öffnen</a>`}
+    else body=`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">PDF öffnen</a>`;
+    return `<article class="card item"><div class="row"><span class="ico">${ICON[i.kind]}</span><div style="flex:1"><div class="eyebrow" style="font-size:12px">${KIND[i.kind]}</div><h3>${esc(i.title)}</h3></div>${isAdmin?`<button class="del" data-del="${esc(i.id)}" aria-label="Löschen">✕</button>`:''}</div>${body}</article>`;
+  }).join('');
+}
+
+async function toggleDone(n){
+  const was=done.has(n);
+  try{
+    if(was){await api('/rest/v1/rauhnacht_done?night=eq.'+n+'&user_id=eq.'+me.id,{method:'DELETE'});done.delete(n)}
+    else{await api('/rest/v1/rauhnacht_done',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({user_id:me.id,night:n})});done.add(n)}
+    const b=$('doneBtn');b.textContent=done.has(n)?'✓ Erledigt':'Als erledigt markieren';b.classList.toggle('line',done.has(n));
+  }catch(e){toast(e.message)}
+}
+
+/* ---------------- Admin: Hochladen ---------------- */
+function adminPanel(n){
+  return `<section class="block"><h2>Inhalte hochladen</h2><p>Nur für Dich sichtbar · ${esc(NIGHTS[n].label)}</p>
+  <div class="card stack" style="margin-top:0">
+    <label>Titel (optional)<input type="text" id="upTitle" maxlength="200" placeholder="z. B. Meditation zur Nacht"></label>
+    <div class="drop" id="drop" tabindex="0" role="button"><b>Datei auswählen</b><span>oder hierher ziehen</span><span class="small">PDF, Video (MP4, MOV) oder Audio (MP3, M4A, WAV) · bis 50 MB</span></div>
+    <input type="file" id="file" hidden multiple accept=".pdf,application/pdf,video/*,audio/*">
+    <div id="queue" class="stack" style="margin-top:0"></div>
+    <label>Oder Video-Link (YouTube, Vimeo)<input type="url" id="upUrl" placeholder="https://…" inputmode="url"></label>
+    <button class="btn line" id="addUrl">Video-Link hinzufügen</button>
+    <p class="small muted" style="margin:0">Tipp: Längere Videos über 50 MB lädst Du am besten als „nicht gelistet“ bei YouTube oder Vimeo hoch und fügst hier den Link ein.</p>
+  </div></section>`;
+}
+function kindOf(f){
+  const t=f.type||'',n=f.name.toLowerCase();
+  if(t==='application/pdf'||n.endsWith('.pdf'))return 'pdf';
+  if(t.startsWith('audio/')||/\.(mp3|m4a|wav|aac|ogg)$/.test(n))return 'audio';
+  if(t.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/.test(n))return 'video';
+  return null;
+}
+function mimeOf(f,k){
+  if(f.type) return f.type;
+  const n=f.name.toLowerCase();
+  return k==='pdf'?'application/pdf':n.endsWith('.mp3')?'audio/mpeg':n.endsWith('.m4a')?'audio/mp4':n.endsWith('.wav')?'audio/wav':n.endsWith('.mov')?'video/quicktime':'video/mp4';
+}
+function bindAdmin(n){
+  const drop=$('drop'),file=$('file');
+  drop.onclick=()=>file.click();
+  drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+  file.onchange=()=>{upload(n,[...file.files]);file.value=''};
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+  drop.addEventListener('drop',e=>upload(n,[...e.dataTransfer.files]));
+  $('addUrl').onclick=async()=>{
+    const u=$('upUrl').value.trim();
+    if(!/^https:\/\/\S+$/.test(u)){toast('Bitte einen Link mit https:// einfügen.');return}
+    try{await addItem({night:n,kind:'link',title:$('upTitle').value.trim()||'Video',url:u});$('upUrl').value='';$('upTitle').value='';await refreshNight(n)}catch(e){toast(e.message)}
+  };
+  $('items').onclick=async e=>{
+    const b=e.target.closest('[data-del]');if(!b)return;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},3000);return}
+    const it=items.find(i=>i.id===b.dataset.del);b.disabled=true;
+    try{
+      await api('/rest/v1/rauhnacht_items?id=eq.'+it.id,{method:'DELETE'});
+      if(it.path) await api('/storage/v1/object/rauhnaechte',{method:'DELETE',body:JSON.stringify({prefixes:[it.path]})}).catch(()=>{});
+      await refreshNight(n);
+    }catch(err){toast(err.message);b.disabled=false}
+  };
+}
+async function addItem(row){
+  const pos=items.filter(i=>i.night===row.night).length;
+  await api('/rest/v1/rauhnacht_items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...row,position:pos})});
+}
+async function refreshNight(n){await loadContent();if(location.hash==='#nacht-'+n)viewNight(n)}
+function putFile(path,f,mime,onp){
+  return new Promise(async(res,rej)=>{
+    const t=await token();const x=new XMLHttpRequest();
+    x.open('POST',CFG.sb+'/storage/v1/object/rauhnaechte/'+path);
+    x.setRequestHeader('apikey',CFG.key);x.setRequestHeader('authorization','Bearer '+t);
+    x.setRequestHeader('content-type',mime);x.setRequestHeader('x-upsert','false');
+    x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
+    x.onload=()=>x.status<300?res():rej(Error(x.status===413?'Datei ist größer als 50 MB.':'Hochladen fehlgeschlagen ('+x.status+').'));
+    x.onerror=()=>rej(Error('Verbindung unterbrochen.'));
+    x.send(f);
+  });
+}
+async function upload(n,files){
+  let any=false;
+  for(const f of files){
+    const row=document.createElement('div');row.className='stack';row.style.marginTop='0';
+    row.innerHTML='<span class="small"></span><div class="bar"><i></i></div>';
+    const label=row.firstChild,bar=row.querySelector('i');label.textContent=f.name;$('queue').prepend(row);
+    const k=kindOf(f);
+    if(!k){label.className='small msg err';label.textContent=f.name+': nur PDF, Video oder Audio.';continue}
+    if(f.size>50*1048576){label.className='small msg err';label.textContent=f.name+': größer als 50 MB. Bitte als Video-Link einfügen.';continue}
+    const ext=(f.name.match(/\.[a-z0-9]{2,5}$/i)?.[0]||'').toLowerCase();
+    const path=`nacht-${n}/${crypto.randomUUID()}${ext}`;
+    try{
+      await putFile(path,f,mimeOf(f,k),p=>bar.style.width=Math.round(p*100)+'%');
+      const title=$('upTitle').value.trim()||f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,200);
+      await addItem({night:n,kind:k,title,path,mime:mimeOf(f,k),size:f.size});
+      label.textContent='✓ '+f.name;any=true;
+    }catch(e){label.className='small msg err';label.textContent=f.name+': '+e.message}
+  }
+  $('upTitle').value='';
+  if(any) setTimeout(()=>refreshNight(n),600);
+}
+
+/* ---------------- Push ---------------- */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function currentSub(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))return null;
+  const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null;
+}
+async function drawPush(){
+  const c=$('pushCard');if(!c)return;
+  const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  if(isIOS&&!standalone){
+    c.innerHTML=`<div class="row"><span class="ico">${ICON.bell}</span><div><h2 style="margin-top:0">Erst zum Home-Bildschirm</h2>
+      <p class="muted" style="margin:0">Auf dem iPhone kommen Erinnerungen nur, wenn die App auf Deinem Home-Bildschirm liegt:</p></div></div>
+      <ol class="hint" style="margin:16px 0 0;padding-left:34px;display:grid;gap:6px"><li>Tippe unten in Safari auf <b>Teilen</b> (Quadrat mit Pfeil).</li><li>Wähle <b>Zum Home-Bildschirm</b>.</li><li>Öffne die App über das neue Symbol und schalte hier die Erinnerung ein.</li></ol>`;
+    return;
+  }
+  if(!supported){c.innerHTML=`<p class="muted" style="margin:0">Dieser Browser unterstützt leider keine Erinnerungen. Nutze am besten Safari auf dem iPhone oder Chrome auf Android.</p>`;return}
+  const sub=await currentSub().catch(()=>null);
+  let row=null;
+  if(sub){try{row=(await api('/rest/v1/rauhnacht_push?select=morning,evening&endpoint=eq.'+encodeURIComponent(sub.endpoint)))?.[0]}catch{}}
+  const on=!!(sub&&row);
+  c.innerHTML=`<div class="row"><span class="ico">${ICON.bell}</span><div><h2 style="margin-top:0">${on?'Erinnerung ist an':'Erinnerung einschalten'}</h2>
+    <p class="muted" style="margin:0">${on?'Wir erinnern Dich auf diesem Gerät an Deine Rauhnächte.':'Morgens um 8 Uhr Dein Impuls, abends um 20 Uhr Dein Ritual für die Nacht.'}</p></div></div>
+    ${on?`<div style="margin-top:14px"><label class="switch">Morgens um 8 Uhr<input type="checkbox" id="pMorning" ${row.morning?'checked':''}></label>
+      <label class="switch">Abends um 20 Uhr<input type="checkbox" id="pEvening" ${row.evening?'checked':''}></label></div>
+      <div class="stack"><button class="btn line" id="pTest">Test-Erinnerung schicken</button><button class="back" id="pOff" style="justify-content:center;margin:0">Erinnerung auf diesem Gerät ausschalten</button></div>`
+    :`<div class="stack"><button class="btn" id="pOn">Erinnerung einschalten</button></div>`}
+    <p class="msg" id="pMsg"></p>`;
+  const m=$('pMsg');
+  if(!on){$('pOn').onclick=()=>enablePush(m);return}
+  const save=async()=>{try{await api('/rest/v1/rauhnacht_push?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'PATCH',body:JSON.stringify({morning:$('pMorning').checked,evening:$('pEvening').checked,updated_at:new Date().toISOString()})});m.className='msg ok';m.textContent='Gespeichert.'}catch(e){m.className='msg err';m.textContent=e.message}};
+  $('pMorning').onchange=save;$('pEvening').onchange=save;
+  $('pTest').onclick=async e=>{e.target.disabled=true;m.className='msg';m.textContent='Wird gesendet …';try{await fn('test-push');m.className='msg ok';m.textContent='Gesendet. Die Nachricht sollte gleich erscheinen.'}catch(err){m.className='msg err';m.textContent=err.message}e.target.disabled=false};
+  $('pOff').onclick=async()=>{try{await api('/rest/v1/rauhnacht_push?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'DELETE'});await sub.unsubscribe()}catch{}drawPush()};
+}
+async function enablePush(m){
+  m.className='msg';m.innerHTML='<span class="spin"></span> Einen Moment …';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){m.className='msg err';m.textContent='Du hast Mitteilungen nicht erlaubt. Du kannst das in den Einstellungen Deines Handys für diese App ändern.';return}
+    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    const {key}=await fn('vapid');
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+    const j=sub.toJSON();
+    await api('/rest/v1/rauhnacht_push?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,user_id:me.id,subscription:j,morning:true,evening:true,updated_at:new Date().toISOString()})});
+    drawPush();
+  }catch(e){m.className='msg err';m.textContent='Das hat nicht geklappt: '+e.message}
+}
+
+/* ---------------- Passwort-Anmeldung (mit Zwei-Faktor) ---------------- */
+function passwordDialog(){
+  const d=$('dlg');
+  d.innerHTML=`<form id="pwForm" class="stack" style="margin:0"><h2 style="font-size:26px">Anmelden</h2>
+    <p class="muted" style="margin:0">Mit Deinem Konto der KindSein Akademie.</p>
+    <label>E-Mail<input type="email" id="pwEmail" autocomplete="username" required></label>
+    <label>Passwort<input type="password" id="pwPass" autocomplete="current-password" required></label>
+    <button class="btn">Anmelden</button><button type="button" class="btn line" id="pwCancel">Abbrechen</button><p class="msg" id="pwMsg"></p></form>`;
+  d.showModal();
+  $('pwCancel').onclick=()=>d.close();
+  $('pwForm').onsubmit=async e=>{
+    e.preventDefault();const m=$('pwMsg');m.className='msg';m.innerHTML='<span class="spin"></span>';
+    try{
+      const r=await fetch(CFG.sb+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CFG.key,'content-type':'application/json'},body:JSON.stringify({email:$('pwEmail').value.trim(),password:$('pwPass').value})});
+      const j=await r.json();
+      if(!r.ok) throw Error(j.error_code==='invalid_credentials'?'E-Mail oder Passwort stimmen nicht.':(j.msg||j.error_description||'Anmeldung fehlgeschlagen.'));
+      saveSession(j);
+      const factor=(j.user?.factors||[]).find(f=>f.factor_type==='totp'&&f.status==='verified');
+      if(factor&&jwt(j.access_token).aal!=='aal2') return mfaStep(factor);
+      d.close();route();
+    }catch(err){m.className='msg err';m.textContent=err.message}
+  };
+}
+function mfaStep(factor){
+  const d=$('dlg');
+  d.innerHTML=`<form id="mfaForm" class="stack" style="margin:0"><h2 style="font-size:26px">Bestätigungscode</h2>
+    <p class="muted" style="margin:0">Gib den 6-stelligen Code aus Deiner Authenticator-App ein.</p>
+    <label>Code<input type="text" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button class="btn">Bestätigen</button><p class="msg" id="mfaMsg"></p></form>`;
+  $('mfaCode').focus();
+  $('mfaForm').onsubmit=async e=>{
+    e.preventDefault();const m=$('mfaMsg');m.className='msg';m.innerHTML='<span class="spin"></span>';
+    try{
+      const ch=await api('/auth/v1/factors/'+factor.id+'/challenge',{method:'POST',body:'{}'});
+      const s=await api('/auth/v1/factors/'+factor.id+'/verify',{method:'POST',body:JSON.stringify({challenge_id:ch.id,code:$('mfaCode').value.trim()})});
+      saveSession(s);d.close();route();
+    }catch(err){m.className='msg err';m.textContent='Der Code stimmt nicht. Bitte versuche es noch einmal.'}
+  };
+}
+async function logout(){
+  try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch{}
+  saveSession(null);me=null;location.hash='';route();
+}
+function toast(t){const d=$('dlg');d.innerHTML='';const p=document.createElement('p');p.textContent=t;const b=document.createElement('button');b.className='btn';b.textContent='OK';b.onclick=()=>d.close();d.append(p,b);d.showModal()}
+
+/* ---------------- Navigation ---------------- */
+function tab(k){document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===k))}
+$('tabbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.go,want=k==='start'?'':'#'+k;if(location.hash===want)render();else if(want)location.hash=want;else{history.pushState(null,'',location.pathname);render()}};
+$('avatar').onclick=()=>{location.hash='#hilfe'};
+
+let booted=false;
+function render(){
+  if(!me) return viewSales();
+  if(!hasAccess&&!isAdmin) return viewNoAccess();
+  const h=location.hash.slice(1);
+  const mN=h.match(/^nacht-(\d{1,2})$/);
+  if(mN&&+mN[1]<=12) return viewNight(+mN[1]);
+  viewHome(['naechte','erinnerung','hilfe'].includes(h)?h:null);
+  if(['naechte','erinnerung','hilfe'].includes(h)) tab(h);
+}
+async function route(){
+  const q=new URLSearchParams(location.search);
+  const paid=q.get('bezahlt');
+  if(paid&&/^cs_(test|live)_[A-Za-z0-9]+$/.test(paid)){history.replaceState(null,'',location.pathname);return viewPaid(paid)}
+  if(q.get('abgebrochen')) history.replaceState(null,'',location.pathname);
+  const back=readAuthHash();
+  await loadMe();
+  if(me&&(hasAccess||isAdmin)){try{await loadContent()}catch{}}
+  render();
+  if(typeof back==='string') toast('Der Anmelde-Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.');
+  booted=true;
+}
+addEventListener('hashchange',()=>{if(booted&&!/access_token=/.test(location.hash))render()});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+route();
+}
+</script>
+</body>
+</html>

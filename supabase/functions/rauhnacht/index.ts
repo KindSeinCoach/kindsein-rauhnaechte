@@ -1,0 +1,257 @@
+// Rauhnacht-App: Bezahlung (Stripe Checkout), Login-Link und Push-Erinnerungen.
+// Eine Funktion, mehrere Aktionen: { action: 'checkout' | 'login' | 'vapid' | 'test-push' | 'cron' }.
+import webpush from 'npm:web-push@3.6.7';
+
+const env = Deno.env.toObject();
+const SB = env.SUPABASE_URL;
+const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const ANON = env.SUPABASE_ANON_KEY;
+const APP = (env.RN_APP_URL ?? '').replace(/\/$/, '');
+const LIVE = env.RN_STRIPE_MODE === 'live';
+const STRIPE_KEY = LIVE ? env.STRIPE_LIVE_SECRET_KEY : env.STRIPE_SECRET_KEY;
+const PRICE_CENTS = 1900;
+const PRODUCT = 'Die 12 Rauhnächte – KindSein';
+
+const json = (body: unknown, status = 200, origin = '') =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...cors(origin) } });
+
+function cors(origin: string) {
+  const ok = origin && (origin === APP || origin.startsWith('http://localhost'));
+  return {
+    'Access-Control-Allow-Origin': ok ? origin : APP,
+    'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
+
+// ---------- Supabase-Helfer (Service-Rolle, nur hier im Server) ----------
+async function rest(path: string, init: RequestInit = {}) {
+  const r = await fetch(`${SB}/rest/v1/${path}`, {
+    ...init,
+    headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+  });
+  if (!r.ok) throw new Error(`rest_${r.status}_${(await r.text()).slice(0, 200)}`);
+  return r.status === 204 ? null : r.json().catch(() => null);
+}
+async function hasAccess(email: string) {
+  const rows = await rest(`rauhnacht_access?email=eq.${encodeURIComponent(email)}&select=email`);
+  return Array.isArray(rows) && rows.length > 0;
+}
+
+async function grant(email: string, s: Record<string, any>) {
+  await rest('rauhnacht_access?on_conflict=email', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates' },
+    body: JSON.stringify({
+      email, stripe_session_id: s.id, amount_cents: s.amount_total, livemode: !!s.livemode,
+      early_start: s.metadata?.early_start === 'yes',
+    }),
+  });
+}
+
+async function ensureUser(email: string) {
+  // Konto anlegen, falls es noch keins gibt (bestehende Akademie-Konten bleiben unverändert).
+  const r = await fetch(`${SB}/auth/v1/admin/users`, {
+    method: 'POST',
+    headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ email, email_confirm: true }),
+  });
+  if (r.ok || r.status === 422) return; // 422 = existiert bereits
+  const t = await r.text();
+  if (/already|exists|registered/i.test(t)) return;
+  throw new Error(`user_${r.status}`);
+}
+
+async function sendLink(email: string) {
+  const r = await fetch(`${SB}/auth/v1/otp?redirect_to=${encodeURIComponent(APP + '/')}`, {
+    method: 'POST',
+    headers: { apikey: ANON, 'content-type': 'application/json' },
+    body: JSON.stringify({ email, create_user: false }),
+  });
+  if (!r.ok) throw new Error(`otp_${r.status}`);
+}
+
+async function userFromToken(req: Request) {
+  const token = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '');
+  if (!token) return null;
+  const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: ANON, authorization: `Bearer ${token}` } });
+  if (!r.ok) return null;
+  return { user: await r.json(), token };
+}
+
+// ---------- Stripe ----------
+async function stripe(path: string, params?: Record<string, string>) {
+  const r = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method: params ? 'POST' : 'GET',
+    headers: { authorization: `Bearer ${STRIPE_KEY}`, ...(params ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
+    body: params ? new URLSearchParams(params) : undefined,
+  });
+  const body = await r.json();
+  if (!r.ok) throw new Error(`stripe_${r.status}_${body?.error?.code ?? ''}`);
+  return body;
+}
+
+const isPaid = (s: any) =>
+  s && s.metadata?.app === 'rauhnaechte' && s.status === 'complete' &&
+  (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') &&
+  s.currency === 'eur' && s.amount_total >= PRICE_CENTS && !!s.livemode === LIVE;
+
+const emailOk = (e: unknown) => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+async function checkout(body: any, origin: string) {
+  if (body.consent !== true) return json({ error: 'Bitte bestätige den sofortigen Beginn.' }, 400, origin);
+  const p: Record<string, string> = {
+    mode: 'payment',
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': 'eur',
+    'line_items[0][price_data][unit_amount]': String(PRICE_CENTS),
+    'line_items[0][price_data][product_data][name]': PRODUCT,
+    'line_items[0][price_data][product_data][description]': 'Begleit-App mit Impulsen als PDF, Video und Audio für alle 12 Rauhnächte',
+    'metadata[app]': 'rauhnaechte',
+    'metadata[early_start]': 'yes',
+    'payment_intent_data[metadata][app]': 'rauhnaechte',
+    'payment_intent_data[description]': PRODUCT,
+    locale: 'de',
+    billing_address_collection: 'required',
+    success_url: `${APP}/?bezahlt={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${APP}/?abgebrochen=1`,
+  };
+  if (emailOk(body.email)) p.customer_email = body.email.trim().toLowerCase();
+  const s = await stripe('checkout/sessions', p);
+  return json({ url: s.url }, 200, origin);
+}
+
+// Nach der Zahlung (session_id) oder später (E-Mail): Zugang prüfen und Login-Link schicken.
+async function login(body: any, origin: string) {
+  let email = '';
+  if (typeof body.session_id === 'string' && /^cs_(test|live)_[A-Za-z0-9]+$/.test(body.session_id)) {
+    const s = await stripe(`checkout/sessions/${body.session_id}`);
+    if (!isPaid(s)) return json({ error: 'Die Zahlung ist noch nicht abgeschlossen.' }, 402, origin);
+    email = String(s.customer_details?.email ?? '').toLowerCase();
+    if (!emailOk(email)) return json({ error: 'Keine E-Mail-Adresse zur Zahlung gefunden.' }, 422, origin);
+    await grant(email, s);
+  } else if (emailOk(body.email)) {
+    email = body.email.trim().toLowerCase();
+    if (!(await hasAccess(email))) {
+      // Zahlung ohne Rückkehr zur App? In Stripe nachsehen.
+      const list = await stripe(`checkout/sessions?limit=20&status=complete&customer_details[email]=${encodeURIComponent(email)}`);
+      const s = (list.data ?? []).find(isPaid);
+      if (s) await grant(email, s);
+    }
+    if (!(await hasAccess(email))) {
+      // Keine Auskunft, ob es die Adresse gibt.
+      return json({ ok: true, sent: false }, 200, origin);
+    }
+  } else {
+    return json({ error: 'Bitte gib eine gültige E-Mail-Adresse ein.' }, 400, origin);
+  }
+  await ensureUser(email);
+  await sendLink(email);
+  const [n, d] = email.split('@');
+  return json({ ok: true, sent: true, to: `${n.slice(0, 2)}…@${d}` }, 200, origin);
+}
+
+// ---------- Push ----------
+let vapidReady: Promise<string> | null = null;
+function vapid() {
+  return (vapidReady ??= (async () => {
+    const rows = await rest('rpc/rauhnacht_vapid_get', { method: 'POST', body: '{}' });
+    let k = rows?.[0];
+    if (!k) {
+      const g = webpush.generateVAPIDKeys();
+      await rest('rpc/rauhnacht_vapid_set', { method: 'POST', body: JSON.stringify({ pub: g.publicKey, priv: g.privateKey }) });
+      k = { public_key: g.publicKey, private_key: g.privateKey };
+    }
+    webpush.setVapidDetails('mailto:mail@kindsein.online', k.public_key, k.private_key);
+    return k.public_key as string;
+  })());
+}
+
+// Berliner Datum → Nachricht für morgens/abends, oder null außerhalb der Rauhnächte.
+function message(slot: 'morning' | 'evening', now = new Date()) {
+  const parts = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+  const get = (t: string) => Number(parts.find(p => p.type === t)?.value);
+  const m = get('month'), d = get('day');
+  const MONTHS = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  // Nacht n beginnt am Abend des (23+n). Dezember; n=1 → 24./25.12., n=8 → 31.12./1.1., n=12 → 4./5.1.
+  const eveningNight = m === 12 && d >= 24 ? d - 23 : m === 1 && d <= 4 ? d + 8 : m === 12 && d === 23 ? 0 : null;
+  const morningNight = m === 12 && d >= 25 ? d - 24 : m === 1 && d <= 5 ? d + 7 : m === 12 && d === 24 ? 0 : null;
+  if (slot === 'evening') {
+    if (eveningNight === null) return null;
+    if (eveningNight === 0) return { night: 0, title: 'Morgen beginnen die Rauhnächte', body: 'Nimm Dir heute Abend Zeit für Deine Einstimmung und Deine 13 Wünsche.' };
+    return { night: eveningNight, title: `Heute Nacht: ${eveningNight}. Rauhnacht`, body: `Sie steht für den ${MONTHS[eveningNight]}. Dein Abendritual wartet auf Dich.` };
+  }
+  if (morningNight === null) return null;
+  if (morningNight === 0) return { night: 0, title: 'Heute Abend beginnen die Rauhnächte', body: 'Guten Morgen! Deine Einstimmung ist bereit.' };
+  return { night: morningNight, title: `Guten Morgen ✨ ${morningNight}. Rauhnacht`, body: `Dein Impuls für den Tag – Monat ${MONTHS[morningNight]}.` };
+}
+
+async function sendTo(subs: any[], payload: any) {
+  let sent = 0, failed = 0;
+  await Promise.all(subs.map(async (row) => {
+    try {
+      await webpush.sendNotification(row.subscription, JSON.stringify(payload), { TTL: 6 * 3600, urgency: 'high' });
+      sent++;
+    } catch (e: any) {
+      failed++;
+      if (e?.statusCode === 404 || e?.statusCode === 410) {
+        await rest(`rauhnacht_push?endpoint=eq.${encodeURIComponent(row.endpoint)}`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+  }));
+  return { sent, failed };
+}
+
+async function cron(req: Request, body: any) {
+  if (!env.RN_CRON_SECRET || req.headers.get('x-rn-secret') !== env.RN_CRON_SECRET) return json({ error: 'forbidden' }, 403);
+  const slot = body.slot === 'evening' ? 'evening' : 'morning';
+  const msg = message(slot);
+  if (!msg) return json({ ok: true, skipped: 'outside' });
+  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  // Doppelversand verhindern
+  const claim = await fetch(`${SB}/rest/v1/rauhnacht_push_log`, {
+    method: 'POST',
+    headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ day, slot }),
+  });
+  if (claim.status === 409) return json({ ok: true, skipped: 'already_sent' });
+  if (!claim.ok) throw new Error(`log_${claim.status}`);
+  await vapid();
+  const subs = await rest(`rpc/rauhnacht_push_targets`, { method: 'POST', body: JSON.stringify({ slot }) }) ?? [];
+  const res = await sendTo(subs, { ...msg, url: `${APP}/#nacht-${msg.night}`, tag: `rn-${day}-${slot}` });
+  await rest(`rauhnacht_push_log?day=eq.${day}&slot=eq.${slot}`, { method: 'PATCH', body: JSON.stringify(res) });
+  return json({ ok: true, ...res });
+}
+
+async function testPush(req: Request, origin: string) {
+  const who = await userFromToken(req);
+  if (!who) return json({ error: 'Bitte melde Dich an.' }, 401, origin);
+  await vapid();
+  const subs = await rest(`rauhnacht_push?user_id=eq.${who.user.id}&select=endpoint,subscription`) ?? [];
+  if (!subs.length) return json({ error: 'Auf diesem Gerät sind Erinnerungen noch nicht aktiv.' }, 404, origin);
+  const res = await sendTo(subs, { title: 'Erinnerungen sind aktiv 🌙', body: 'So sieht Deine Rauhnacht-Erinnerung aus.', url: `${APP}/`, tag: 'rn-test' });
+  return json({ ok: true, ...res }, 200, origin);
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get('origin') ?? '';
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+  if (req.method !== 'POST') return json({ error: 'method' }, 405, origin);
+  let body: any = {};
+  try { body = await req.json(); } catch { /* leer */ }
+  try {
+    switch (body.action) {
+      case 'checkout': return await checkout(body, origin);
+      case 'login': return await login(body, origin);
+      case 'vapid': return json({ key: await vapid() }, 200, origin);
+      case 'test-push': return await testPush(req, origin);
+      case 'cron': return await cron(req, body);
+      default: return json({ error: 'unknown_action' }, 400, origin);
+    }
+  } catch (e) {
+    console.error(JSON.stringify({ action: body.action, error: String((e as Error)?.message ?? e) }));
+    const code = String((e as Error)?.message ?? '').match(/^[a-z_]+_\d{3}(_[a-z_]+)?/)?.[0] ?? 'internal';
+    return json({ error: 'Das hat gerade nicht geklappt. Bitte versuche es gleich noch einmal.', code }, 500, origin);
+  }
+});
