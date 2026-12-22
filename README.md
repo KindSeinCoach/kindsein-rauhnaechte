@@ -6,7 +6,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 ## Was die App kann
 
 - 13 Kacheln: Einstimmung und Nacht 1 bis 12, mit „Heute“-Markierung und Häkchen für erledigte Nächte
-- Text-Baustein mit Editor: Fett, Kursiv, Schriftgröße, Schriftarten, Schriftfarbe, Bildgröße, Links, Aufzählungen mit Punkt oder Strich, Bilder im Text
+- Text-Baustein und Hinweis-Box mit Editor: Fett, Kursiv, Schriftgröße, Schriftarten, Schriftfarbe, Bildgröße, Links, Aufzählungen mit Punkt oder Strich, Bilder im Text
 - Baukasten pro Nacht (auch die Überschrift: Datum, Titel, zweite Zeile, Text): Banner, Überschrift, Text, Bild, Video (Datei oder YouTube/Vimeo-Link), Audio, PDF/Download, Button, Hinweis-Box, Trennlinie, Abstand (Dateien bis 50 MB)
 - Änderungen werden als Entwurf gespeichert und erst mit „Online speichern“ für Käuferinnen sichtbar
 - Zugang nur nach Bezahlung über Stripe Checkout (Preis und Texte der Verkaufsseite in der App einstellbar), danach Anmelde-Link per E-Mail; Zugang ohne Ablaufdatum

@@ -288,7 +288,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-4';
+const BUILD='2026-12-22-5';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -761,7 +761,7 @@ const BLOCKS={
  audio:{label:'Audio',fields:[['title','Titel (optional)','text'],['path','Audiodatei (MP3, M4A, WAV, bis 50 MB)','file','audio']]},
  pdf:{label:'PDF / Download',fields:[['title','Titel','text'],['path','Datei (PDF oder andere, bis 50 MB)','file','any'],['label','Text auf dem Knopf','text']]},
  button:{label:'Button',fields:[['label','Text auf dem Button','text'],['url','Link','url','Eine Webadresse mit https:// oder z. B. #nacht-3 für eine andere Nacht.']]},
- note:{label:'Hinweis-Box',fields:[['text','Hinweis','area','*Sternchen* = fett.']]},
+ note:{label:'Hinweis-Box',fields:[['html','Hinweis','rich']]},
  divider:{label:'Trennlinie',fields:[]},
  spacer:{label:'Abstand',fields:[['size','Größe','select',[['s','Klein'],['m','Mittel'],['l','Groß']]]]},
 };
@@ -799,7 +799,7 @@ function blockHtml(b){
     case 'audio': return u?`<div class="card b-audio"><div class="row" style="align-items:center"><span class="ico">${BICON.audio}</span><h3 class="b-t" style="margin:0">${esc(b.title||'Audio')}</h3></div><audio controls preload="metadata" src="${esc(u)}"></audio></div>`:missing;
     case 'pdf': return u?`<div class="card b-pdf"><div class="row" style="align-items:center"><span class="ico">${ICON.pdf}</span><div style="flex:1"><div class="eyebrow" style="font-size:12px">Download</div><h3 class="b-t" style="margin:0">${esc(b.title||b.name||'Datei')}</h3></div></div><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(b.label||'PDF öffnen')}</a></div>`:missing;
     case 'button': return okUrl(b.url)?`<a class="btn" href="${esc(b.url)}"${b.url.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(b.label||'Weiter')}</a>`:'';
-    case 'note': return `<div class="b-note"><span aria-hidden="true">${BICON.note}</span><div class="prose">${prose(b.text)}</div></div>`;
+    case 'note': return `<div class="b-note"><span aria-hidden="true">${BICON.note}</span><div class="prose">${b.html!=null?renderRich(b.html):prose(b.text)}</div></div>`;
     case 'divider': return '<hr class="b-hr">';
     case 'spacer': return `<div style="height:${{s:16,m:36,l:64}[b.size]||36}px"></div>`;
   }
@@ -1269,7 +1269,7 @@ function editBlock(n,i,fresh,isNew){
     <p class="msg" id="beMsg"></p>
     <button class="btn" id="beOk">${isNew?'Einfügen':'Übernehmen'}</button><button type="button" class="btn line" id="beCancel">Abbrechen</button></form>`;
   if(!d.open) d.showModal();
-  d.classList.toggle('wide',b.type==='text');
+  d.classList.toggle('wide',b.type==='text'||b.type==='note');
   const m=$('beMsg');let busy=0;
   const rteRoot=d.querySelector('.rte'),getRich=rteRoot?bindRich(rteRoot,n,m):null;
   $('beCancel').onclick=()=>d.close();
@@ -1308,8 +1308,8 @@ function editBlock(n,i,fresh,isNew){
       (b.type==='video'&&!b.path&&!b.url)?'Bitte eine Videodatei hochladen oder einen Link einfügen.':
       (b.type==='video'&&b.url&&!/^https:\/\//.test(b.url))?'Der Video-Link muss mit https:// beginnen.':
       (b.type==='button'&&(!b.label||!okUrl(b.url)))?'Bitte Text und einen Link mit https:// (oder #nacht-3) eingeben.':
-      (['heading','note'].includes(b.type)&&!b.text)?'Bitte einen Text eingeben.':
-      (b.type==='text'&&!/<img|[^\s\u00a0]/.test(b.html.replace(/<(?!img)[^>]*>/g,'').replace(/&nbsp;/g,' ')))?'Bitte einen Text eingeben.':'';
+      (b.type==='heading'&&!b.text)?'Bitte einen Text eingeben.':
+      ((b.type==='text'||b.type==='note')&&!/<img|[^\s\u00a0]/.test(b.html.replace(/<(?!img)[^>]*>/g,'').replace(/&nbsp;/g,' ')))?'Bitte einen Text eingeben.':'';
     if(err){m.className='msg err';m.textContent=err;return}
     if(b.type==='video'&&b.url) {delete b.path;delete b.name;delete b.mime}
     if(isNew) blocks.splice(i,0,b); else blocks[i]=b;
