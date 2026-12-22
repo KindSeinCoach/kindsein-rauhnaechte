@@ -238,6 +238,13 @@ function message(slot: 'morning' | 'evening', now = new Date()) {
   const parts = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
   const get = (t: string) => Number(parts.find(p => p.type === t)?.value);
   const m = get('month'), d = get('day');
+  // Erinnerungen nur vom 25. Dezember bis 6. Januar (jedes Jahr)
+  if (!((m === 12 && d >= 25) || (m === 1 && d <= 6))) return null;
+  if (m === 1 && d === 6) {
+    return slot === 'morning'
+      ? { night: 12, title: 'Die zwölf Rauhnächte sind vollendet ✨', body: 'Nimm Dir heute einen Moment für Deinen Rückblick – Dein Journal wartet auf Dich.' }
+      : null;
+  }
   const MONTHS = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   // Nacht n beginnt am Abend des (23+n). Dezember; n=1 → 24./25.12., n=8 → 31.12./1.1., n=12 → 4./5.1.
   const eveningNight = m === 12 && d >= 24 ? d - 23 : m === 1 && d <= 4 ? d + 8 : m === 12 && d === 23 ? 0 : null;

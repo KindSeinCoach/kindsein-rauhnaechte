@@ -14,7 +14,8 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 - Zugang nur nach Bezahlung über Stripe Checkout (Preis und Texte der Verkaufsseite in der App einstellbar), danach Anmelde-Link per E-Mail; Zugang ohne Ablaufdatum
 - Push-Erinnerung um 8:00 und 20:00 Uhr (23.12. bis 5.1.), auf dem iPhone nach „Zum Home-Bildschirm“
 - Persönliches Vision Board für jede Käuferin (eigene Bilder und Wünsche, nur für sie sichtbar, als Handy-Hintergrund speicherbar)
-- Persönliches Journal unter jeder Nacht (automatisch gespeichert, nur für die Käuferin sichtbar), Übersicht als PDF speicher- und druckbar
+- Push-Erinnerungen nur vom 25.12. bis 06.01. (jedes Jahr)
+- Persönliches Journal unter jeder Nacht (zum Aufklappen, automatisch gespeichert, nur für die Käuferin sichtbar), Übersicht als PDF speicher- und druckbar
 - Gutscheincodes (Prozent oder Euro, Anzahl, Ablaufdatum) in der App verwalten; bei 100 % Freischaltung ohne Zahlung
 - Begrüßung und Text der Startseite von Admins änderbar; jede Kachel mit eigenem magischen Symbol
 - Persönliche Begrüßung mit Vornamen (wird beim Kauf abgefragt, unter Hilfe änderbar)

@@ -305,7 +305,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-8';
+const BUILD='2026-12-22-9';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -1577,7 +1577,7 @@ async function drawPush(){
   if(sub){try{row=(await api('/rest/v1/rauhnacht_push?select=morning,evening&endpoint=eq.'+encodeURIComponent(sub.endpoint)))?.[0]}catch{}}
   const on=!!(sub&&row);
   c.innerHTML=`<div class="row"><span class="ico">${ICON.bell}</span><div><h2 style="margin-top:0">${on?'Erinnerung ist an':'Erinnerung einschalten'}</h2>
-    <p class="muted" style="margin:0">${on?'Ich erinnere Dich auf diesem Gerät an Deine Rauhnächte.':'Morgens um 8 Uhr Dein Impuls, abends um 20 Uhr Dein Ritual für die Nacht.'}</p></div></div>
+    <p class="muted" style="margin:0">${on?'Ich erinnere Dich auf diesem Gerät vom 25. Dezember bis 6. Januar an Deine Rauhnächte.':'Vom 25. Dezember bis 6. Januar: morgens um 8 Uhr Dein Impuls, abends um 20 Uhr Dein Ritual für die Nacht.'}</p></div></div>
     ${on?`<div style="margin-top:14px"><label class="switch">Morgens um 8 Uhr<input type="checkbox" id="pMorning" ${row.morning?'checked':''}></label>
       <label class="switch">Abends um 20 Uhr<input type="checkbox" id="pEvening" ${row.evening?'checked':''}></label></div>
       <div class="stack"><button class="btn line" id="pTest">Test-Erinnerung schicken</button><button class="back" id="pOff" style="justify-content:center;margin:0">Erinnerung auf diesem Gerät ausschalten</button></div>`
