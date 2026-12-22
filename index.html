@@ -193,6 +193,9 @@ dialog.wide{max-width:760px}
 .code-card.off{opacity:.65}
 /* Journal */
 .journal-block textarea{margin-top:14px;min-height:180px;line-height:1.6}
+.j-details>summary{list-style:none;cursor:pointer}.j-details>summary::-webkit-details-marker{display:none}
+.j-chev{font-size:26px;line-height:1;color:var(--rose);transition:transform .2s;align-self:center}
+.j-details[open] .j-chev{transform:rotate(180deg)}
 .j-entry{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:16px}
 .j-head h2{margin:2px 0 10px;font-size:24px}.j-head h2 b{font-weight:600;color:var(--rose)}
 .j-date{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:600;color:var(--soft)}
@@ -302,7 +305,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-7';
+const BUILD='2026-12-22-8';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -883,15 +886,18 @@ function saveJournal(n,text,now){
   jTimers[n]=setTimeout(run,900);
 }
 function journalCard(n){
-  return `<section class="block journal-block"><div class="card">
-    <div class="row" style="align-items:center"><span class="ico">${BICON.text}</span><div style="flex:1"><h2 style="margin:0">Mein Journal</h2><div class="muted small">Nur Du kannst das lesen. Es wird automatisch gespeichert.</div></div></div>
+  const has=!!(journal[n]?.text||'').trim();
+  return `<section class="block journal-block"><details class="card j-details" id="jDet">
+    <summary class="row" style="align-items:center"><span class="ico">${BICON.text}</span><div style="flex:1"><h2 style="margin:0">Mein Journal</h2><div class="muted small" id="jSum">${has?'✓ Du hast hier schon etwas geschrieben – zum Lesen aufklappen':'Tippe hier, um Deine Gedanken aufzuschreiben'}</div></div><span class="j-chev" aria-hidden="true">⌄</span></summary>
+    <div class="muted small" style="margin-top:12px">Nur Du kannst das lesen. Es wird automatisch gespeichert.</div>
     <textarea id="jText" rows="8" maxlength="20000" placeholder="${n?`Was hat diese Nacht in Dir bewegt? Was nimmst Du mit in den ${esc(NIGHTS[n].month)}?`:'Was möchtest Du loslassen? Was darf im neuen Jahr zu Dir kommen?'}">${esc(journal[n]?.text||'')}</textarea>
     <div class="row" style="align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px"><span id="jState" class="small muted">${journal[n]?.text?'✓ Gespeichert':''}</span><a href="#journal" class="back" style="margin:0">Ganzes Journal ansehen &amp; als PDF speichern →</a></div>
-  </div></section>`;
+  </details></section>`;
 }
 function bindJournal(n){
   const t=$('jText');if(!t)return;
-  const grow=()=>{t.style.height='auto';t.style.height=Math.min(Math.max(t.scrollHeight+4,180),900)+'px'};grow();
+  const grow=()=>{t.style.height='auto';t.style.height=Math.min(Math.max(t.scrollHeight+4,180),900)+'px'};
+  $('jDet').addEventListener('toggle',()=>{if($('jDet').open){grow();if(!t.value)t.focus()}});
   t.oninput=()=>{grow();const st=$('jState');st.className='small muted';st.textContent='…';saveJournal(n,t.value.replace(/\r/g,''))};
   t.onblur=()=>{if(jTimers[n]){saveJournal(n,t.value.replace(/\r/g,''),true)}};
 }
