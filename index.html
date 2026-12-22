@@ -369,7 +369,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-29';
+const BUILD='2026-12-22-30';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -444,7 +444,7 @@ function hdDialog(after){
     <label>Dein Typ<select id="hdType"><option value="">Bitte wählen …</option>${Object.entries(HD_TYPES).map(([k,v])=>`<option value="${k}"${k===cur.type?' selected':''}>${v.name}</option>`).join('')}</select></label>
     <label>Deine innere Autorität<select id="hdAuth"></select></label>
     <div class="card small" id="hdInfo" style="margin:0"></div>
-    <p class="small muted" style="margin:0">Du kennst Deinen Typ noch nicht? Mit Deinem Geburtsdatum, der genauen Uhrzeit und dem Geburtsort kannst Du Dein Chart kostenlos bei einem Human-Design-Rechner im Internet erstellen.</p>
+    <p class="small muted" style="margin:0">Du kennst Deinen Typ noch nicht? Mit Deinem Geburtsdatum, der genauen Uhrzeit und dem Geburtsort erstellst Du Dir hier kostenlos Deine Chart – dort findest Du Typ und innere Autorität: <a href="https://www.kindsein.online/kostenlose-hd-chart" target="_blank" rel="noopener">Kostenlose Human-Design-Chart</a></p>
     <p class="msg" id="hdMsg"></p>
     <button class="btn">Speichern</button>
     <button type="button" class="btn line" id="hdNo">${hdOn()?'Human Design ausschalten':'Nein danke, ich möchte das nicht'}</button>
@@ -465,7 +465,7 @@ function hdDialog(after){
 function hdInvite(){
   return `<div class="hd-invite"><h3>✦ Dein persönlicher Human-Design-Impuls</h3>
     <p>Human Design beschreibt, wie Du ganz persönlich mit Deiner Energie umgehst und gute Entscheidungen triffst – berechnet aus Deinen Geburtsdaten. Wenn Du Deinen Typ kennst und magst, bekommst Du in jeder Nacht zusätzlich einen Impuls, der genau zu Dir passt. Ganz freiwillig.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-hd="open">Typ eintragen</button><button class="btn line small" data-hd="no">Nein danke</button></div></div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-hd="open">Typ eintragen</button><button class="btn line small" data-hd="no">Nein danke</button></div><p class="small" style="margin:10px 0 0">Du kennst Deinen Typ noch nicht? <a href="https://www.kindsein.online/kostenlose-hd-chart" target="_blank" rel="noopener">Hier erstellst Du kostenlos Deine Chart</a>.</p></div>`;
 }
 function bindHd(root){
   (root||document).querySelectorAll('[data-hd]').forEach(b=>b.onclick=async()=>{
