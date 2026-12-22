@@ -275,25 +275,29 @@ async function sendTo(subs: any[], payload: any) {
   return { sent, failed };
 }
 
-async function cron(req: Request, body: any) {
+async function cron(req: Request, _body: any) {
   if (!env.RN_CRON_SECRET || req.headers.get('x-rn-secret') !== env.RN_CRON_SECRET) return json({ error: 'forbidden' }, 403);
-  const slot = body.slot === 'evening' ? 'evening' : 'morning';
-  const msg = message(slot);
-  if (!msg) return json({ ok: true, skipped: 'outside' });
-  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-  // Doppelversand verhindern
-  const claim = await fetch(`${SB}/rest/v1/rauhnacht_push_log`, {
-    method: 'POST',
-    headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ day, slot }),
-  });
-  if (claim.status === 409) return json({ ok: true, skipped: 'already_sent' });
-  if (!claim.ok) throw new Error(`log_${claim.status}`);
-  await vapid();
-  const subs = await rest(`rpc/rauhnacht_push_targets`, { method: 'POST', body: JSON.stringify({ slot }) }) ?? [];
-  const res = await sendTo(subs, { ...msg, url: `${APP}/#nacht-${msg.night}`, tag: `rn-${day}-${slot}` });
-  await rest(`rauhnacht_push_log?day=eq.${day}&slot=eq.${slot}`, { method: 'PATCH', body: JSON.stringify(res) });
-  return json({ ok: true, ...res });
+  // Läuft alle 15 Minuten. Jedes Gerät hat eigene Uhrzeiten; die Datenbank gibt nur fällige,
+  // noch nicht versorgte Geräte heraus und markiert sie sofort (kein Doppelversand).
+  const now = new Date();
+  const day = now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const time = now.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hour12: false });
+  const out: Record<string, unknown> = {};
+  for (const slot of ['morning', 'evening'] as const) {
+    const msg = message(slot, now);
+    if (!msg) { out[slot] = 'outside'; continue; }
+    const subs = await rest(`rpc/rauhnacht_push_claim`, { method: 'POST', body: JSON.stringify({ slot, today: day, now_t: time }) }) ?? [];
+    if (!subs.length) { out[slot] = 0; continue; }
+    await vapid();
+    const res = await sendTo(subs, { ...msg, url: `${APP}/#nacht-${msg.night}`, tag: `rn-${day}-${slot}` });
+    out[slot] = res;
+    await fetch(`${SB}/rest/v1/rauhnacht_push_log?on_conflict=day,slot`, {
+      method: 'POST',
+      headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ day, slot, ...res }),
+    }).catch(() => {});
+  }
+  return json({ ok: true, time, ...out });
 }
 
 async function testPush(req: Request, origin: string) {
