@@ -149,9 +149,13 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .mini h3{margin:0;font-size:19px;font-weight:600;color:var(--ink)}
 .mini .muted{font-size:14px}
 .mini .ico{width:46px;height:46px;border-radius:14px}.mini .ico svg{width:22px;height:22px}
-.contact .c-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
-.c-photo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--paper);flex:none;display:grid;place-items:center;background:var(--paper);color:var(--rose)}
-.c-photo svg{width:40px;height:40px}
+.contact{padding:16px 18px;background:linear-gradient(160deg,#fff,var(--paper))}
+.c-row{display:flex;gap:14px;align-items:center}.c-body{flex:1;min-width:0}
+.c-title{font-weight:600;font-size:16px;color:var(--deep)}.c-name{font-size:14px;color:var(--deep);margin-top:2px}
+.c-text p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}
+.c-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.c-btns .btn{flex:1;min-width:130px}
+.c-photo{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #fff;flex:none;display:grid;place-items:center;background:var(--paper);color:var(--rose)}
+.c-photo svg{width:26px;height:26px}
 .c-name{font-size:22px;font-weight:600;color:var(--deep)}
 .c-text p{margin:0 0 12px}
 .p-time{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -364,7 +368,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-26';
+const BUILD='2026-12-22-27';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -956,14 +960,21 @@ function viewHome(focus){
 /* ---------------- Kontakt ---------------- */
 function contactSection(){
   const c=contact,ph=c.photo?fileUrl(c.photo):'';
-  return `<section class="block" id="hilfe">
-    <h2>${esc(c.title)}</h2>
+  return `<section class="block mini" id="hilfe">
     ${isAdmin?`<button class="hero-edit" id="contactEdit">✎ Kontakt bearbeiten</button>`:''}
     <div class="card contact">
-      ${ph||c.name?`<div class="c-head">${ph?`<img class="c-photo" src="${esc(ph)}" alt="${esc(c.name||'Foto')}">`:''}${c.name?`<div><div class="c-name">${esc(c.name)}</div>${c.role?`<div class="muted small">${esc(c.role)}</div>`:''}</div>`:''}</div>`:''}
-      <div class="c-text">${paras(c.text)}</div>
-      ${c.email?`<a class="btn line" href="mailto:${esc(c.email)}?subject=Rauhn%C3%A4chte-App">E-Mail an ${esc(c.email)}</a>`:''}
-      ${c.web&&/^https:\/\//.test(c.web)?`<a class="btn line" style="margin-top:10px" href="${esc(c.web)}" target="_blank" rel="noopener">${esc(c.webLabel||'Zur Website')}</a>`:''}
+      <div class="c-row">
+        ${ph?`<img class="c-photo" src="${esc(ph)}" alt="${esc(c.name||'Foto')}">`:`<span class="c-photo">${BICON.note}</span>`}
+        <div class="c-body">
+          <div class="c-title">${esc(c.title)}</div>
+          ${c.name?`<div class="c-name">${esc(c.name)}${c.role?` <span class="muted">· ${esc(c.role)}</span>`:''}</div>`:''}
+          <div class="c-text">${paras(c.text)}</div>
+        </div>
+      </div>
+      <div class="c-btns">
+        ${c.email?`<a class="btn small" href="mailto:${esc(c.email)}?subject=Rauhn%C3%A4chte-App">✉ Schreib mir</a>`:''}
+        ${c.web&&/^https:\/\//.test(c.web)?`<a class="btn line small" href="${esc(c.web)}" target="_blank" rel="noopener">${esc(c.webLabel||'Zur Website')}</a>`:''}
+      </div>
     </div>
   </section>`;
 }
