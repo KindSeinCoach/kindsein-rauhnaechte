@@ -50,21 +50,51 @@ async function hasAccess(email: string) {
 }
 
 // Zugang eintragen; ein benutzter Gutschein wird nur beim ersten Eintrag gezählt.
-async function addAccess(row: Record<string, unknown>) {
+async function addAccess(row: Record<string, unknown>, firstName = '') {
   const out = await rest('rauhnacht_access?on_conflict=email', {
     method: 'POST',
     headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
     body: JSON.stringify(row),
   });
-  if (Array.isArray(out) && out.length && row.code) {
+  const isNew = Array.isArray(out) && out.length > 0;
+  if (isNew && row.code) {
     await rest('rpc/rauhnacht_code_use', { method: 'POST', body: JSON.stringify({ c: row.code }) }).catch(() => {});
   }
+  if (isNew) await notifyAdmin(row, firstName).catch((e) => console.error('notify', e));
+}
+
+// Info-Mail an die Admin-Adresse bei jedem neuen Zugang (Brevo)
+const escHtml = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+async function notifyAdmin(row: Record<string, unknown>, firstName: string) {
+  if (!env.BREVO_API_KEY || !env.ADMIN_EMAIL || !env.MAIL_FROM) return;
+  const rows = await rest('rauhnacht_access?select=email');
+  const total = Array.isArray(rows) ? rows.length : '?';
+  const cents = Number(row.amount_cents) || 0;
+  const amount = (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+  const how = cents === 0 ? `Gutschein ${row.code ?? ''} (kostenlos)` : `${amount}${row.code ? ` mit Gutschein ${row.code}` : ''}`;
+  const line = (k: string, v: unknown) => `<tr><td style="padding:4px 14px 4px 0;color:#7a6567">${k}</td><td style="padding:4px 0;color:#3b2a2c;font-weight:600">${escHtml(v)}</td></tr>`;
+  const html = `<div style="font-family:Helvetica,Arial,sans-serif;background:#F5E9E7;padding:24px"><div style="max-width:480px;margin:auto;background:#fff;border-radius:20px;padding:26px 28px">
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#C49B98">Rauhnächte</p>
+<h1 style="margin:0 0 16px;font-size:22px;font-weight:500;color:#3b2a2c">Neue Teilnehmerin 🎉</h1>
+<table style="font-size:15px;border-collapse:collapse">${line('Vorname', firstName || '–')}${line('E-Mail', row.email)}${line('Betrag', how)}${line('Zahlung', row.livemode ? 'echt' : 'Testmodus')}${line('Teilnehmerinnen insgesamt', total)}</table>
+<p style="margin:18px 0 0;font-size:13px;color:#7a6567">Die Begrüßungs-Mail mit Anmelde-Link ist automatisch an die Teilnehmerin gegangen.</p></div></div>`;
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { email: env.MAIL_FROM, name: 'KindSein Rauhnächte' },
+      to: [{ email: env.ADMIN_EMAIL }],
+      subject: `Neue Teilnehmerin: ${firstName || String(row.email)} · ${cents === 0 ? 'Gutschein' : amount}`,
+      htmlContent: html,
+    }),
+  });
+  if (!r.ok) throw new Error(`brevo_${r.status}_${(await r.text()).slice(0, 200)}`);
 }
 async function grant(email: string, s: Record<string, any>) {
   await addAccess({
     email, stripe_session_id: s.id, amount_cents: s.amount_total, livemode: !!s.livemode,
     early_start: s.metadata?.early_start === 'yes', code: s.metadata?.code || null,
-  });
+  }, cleanName(s.metadata?.first_name));
 }
 
 // ---------- Gutscheine ----------
@@ -97,7 +127,7 @@ async function redeem(body: any, origin: string) {
   const q = await quote(body.code, await priceCents());
   if (q.final !== 0) return json({ error: 'Mit diesem Gutschein ist noch ein Betrag zu zahlen.' }, 400, origin);
   if (!(await hasAccess(email))) {
-    await addAccess({ email, amount_cents: 0, livemode: LIVE, early_start: true, granted_by: 'gutschein', code: q.code });
+    await addAccess({ email, amount_cents: 0, livemode: LIVE, early_start: true, granted_by: 'gutschein', code: q.code }, cleanName(body.first_name));
   }
   await ensureUser(email, cleanName(body.first_name));
   await sendLink(email);
