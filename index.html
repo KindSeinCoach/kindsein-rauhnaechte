@@ -76,6 +76,10 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .tile .flag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--rose);color:var(--deep);border-radius:10px;padding:2px 8px}
 .tile .ok{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;background:var(--paper);color:var(--rose);display:grid;place-items:center}
 .tile.dim{opacity:.55}
+.pt-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pt-sum .card{margin:0;padding:14px 16px;text-align:center}.pt-sum b{display:block;font-size:24px;font-weight:600;color:var(--deep)}.pt-sum span{font-size:13px;color:var(--soft)}
+@media(min-width:620px){.pt-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#ptQ{font:inherit;font-size:16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-height:48px}#ptQ:focus{outline:2px solid var(--blush);border-color:var(--rose)}
+.pt{margin:0;display:flex;flex-direction:column;gap:6px}.pt-tags{display:flex;flex-wrap:wrap;gap:6px}.pt-tags span{font-size:13px;background:var(--paper);color:var(--deep);border-radius:12px;padding:3px 10px}.pt-tags .warn{background:#fff3d6}
 
 /* Nacht-Seite */
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;padding:0;color:var(--soft);font-weight:500;margin-top:14px}
@@ -369,7 +373,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-30';
+const BUILD='2026-12-22-31';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -961,7 +965,8 @@ function viewHome(focus){
   </section>
   ${isAdmin?`<section class="block mini"><h2>Für Dich als Admin</h2><p>Nur Du siehst diesen Bereich</p>
     <a class="card row" href="#verkaufsseite"><span class="ico">${ICON.pdf}</span><div style="flex:1"><h3>Verkaufsseite bearbeiten</h3><div class="muted">Texte, Preis, Vorteile und Zusatzabschnitte</div></div><span aria-hidden="true">→</span></a>
-    <a class="card row" href="#gutscheine"><span class="ico">${BICON.note}</span><div style="flex:1"><h3>Gutscheincodes</h3><div class="muted">Codes anlegen, Einlösungen sehen</div></div><span aria-hidden="true">→</span></a></section>`:''}
+    <a class="card row" href="#gutscheine"><span class="ico">${BICON.note}</span><div style="flex:1"><h3>Gutscheincodes</h3><div class="muted">Codes anlegen, Einlösungen sehen</div></div><span aria-hidden="true">→</span></a>
+    <a class="card row" href="#teilnehmerinnen"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4"/></svg></span><div style="flex:1"><h3>Teilnehmerinnen</h3><div class="muted">Wer dabei ist und wie weit sie sind</div></div><span aria-hidden="true">→</span></a></section>`:''}
   ${contactSection()}
   ${legal()}`;
   bindContact();
@@ -1311,6 +1316,41 @@ async function viewJournal(){
 }
 
 /* ---------------- Gutscheincodes (Admin) ---------------- */
+async function viewParticipants(){
+  setChrome(true);tab('start');
+  app.innerHTML=`<button class="back" id="back">← Zurück</button>
+  <section class="block" style="margin-top:8px"><h2>Teilnehmerinnen</h2>
+  <div id="ptSum" class="pt-sum"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin:14px 0"><input type="search" id="ptQ" placeholder="Suchen nach Name oder E-Mail" style="flex:1;min-width:180px"><button class="btn line small" id="ptCsv">Liste herunterladen</button></div>
+  <div id="ptList" class="stack" style="margin-top:0"><p class="msg"><span class="spin"></span> Wird geladen …</p></div>
+  <p class="small muted">Journal-Inhalte bleiben privat – Du siehst nur, wie viele Einträge es gibt.</p></section>
+  ${legal()}`;
+  $('back').onclick=()=>{location.hash=''};window.scrollTo(0,0);
+  let rows=[];
+  try{rows=await api('/rest/v1/rpc/rauhnacht_participants',{method:'POST',body:'{}'})||[]}
+  catch(e){$('ptList').innerHTML=`<p class="msg err">${esc(e.message)}</p>`;return}
+  const d=v=>v?new Date(v).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'–';
+  const dt=v=>v?new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr':'noch nie';
+  const how=r=>r.amount_cents>0?euro(r.amount_cents)+(r.code?' · Gutschein '+r.code:''):(r.code?'Gutschein '+r.code:(r.granted_by||'frei'));
+  const hdName=v=>v==='no'?'Nein danke':v?(HD_TYPES[v]?.name||v):'–';
+  const live=rows.filter(r=>r.livemode!==false);
+  const sum=live.reduce((a,r)=>a+(r.amount_cents||0),0);
+  $('ptSum').innerHTML=[[rows.length,'Teilnehmerinnen'],[euro(sum),'Einnahmen'],[rows.filter(r=>r.push).length,'mit Erinnerung'],[rows.filter(r=>r.hd&&r.hd!=='no').length,'mit Human Design']]
+    .map(([n,l])=>`<div class="card"><b>${esc(String(n))}</b><span>${l}</span></div>`).join('');
+  const draw=()=>{const q=$('ptQ').value.trim().toLowerCase();
+    const list=rows.filter(r=>!q||(r.email+' '+(r.first_name||'')).toLowerCase().includes(q));
+    $('ptList').innerHTML=list.length?list.map(r=>`<div class="card pt">
+      <div class="row" style="justify-content:space-between;gap:8px;align-items:baseline"><h3 style="margin:0">${esc(r.first_name||'(ohne Namen)')}</h3><span class="small muted">seit ${d(r.created_at)}</span></div>
+      <a class="small" href="mailto:${esc(r.email)}">${esc(r.email)}</a>
+      <div class="pt-tags"><span>${esc(how(r))}</span>${r.livemode===false?'<span class="warn">Testmodus</span>':''}<span>Nächte ${r.nights_done}/12</span><span>Journal ${r.journal_entries}</span><span>${r.push?'🔔 Erinnerung an':'🔕 keine Erinnerung'}</span><span>HD: ${esc(hdName(r.hd))}</span></div>
+      <div class="small muted">Zuletzt angemeldet: ${dt(r.last_seen)}</div></div>`).join(''):'<p class="muted">Keine Treffer.</p>'};
+  $('ptQ').oninput=draw;draw();
+  $('ptCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const csv=['Vorname;E-Mail;Seit;Betrag;Gutschein;Testmodus;Nächte;Journal;Erinnerung;Human Design;Zuletzt angemeldet']
+      .concat(rows.map(r=>[r.first_name,r.email,d(r.created_at),(r.amount_cents/100).toFixed(2).replace('.',','),r.code,r.livemode===false?'ja':'',r.nights_done,r.journal_entries,r.push?'ja':'nein',hdName(r.hd),r.last_seen?dt(r.last_seen):''].map(c).join(';'))).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='teilnehmerinnen-rauhnaechte.csv';a.click()};
+}
+
 async function viewCodes(){
   setChrome(true);tab('start');
   app.innerHTML=`<button class="back" id="back">← Zurück</button>
@@ -2053,6 +2093,7 @@ function render(){
   if(h==='vision'){editMode=null;return viewVision()}
   if(h==='journal'){editMode=null;return viewJournal()}
   if(h==='gutscheine'&&isAdmin){editMode=null;return viewCodes()}
+  if(h==='teilnehmerinnen'&&isAdmin){editMode=null;return viewParticipants()}
   if(h==='verkaufsseite'&&isAdmin){editMode=null;return viewSalesEditor()}
   if(h==='profil'||h==='erinnerung'){editMode=null;return viewProfile()}
   const mN=h.match(/^nacht-(\d{1,2})$/);
