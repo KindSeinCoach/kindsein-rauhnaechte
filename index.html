@@ -112,6 +112,17 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
 .card-text p{margin:0;line-height:1.35}
+.s-when{margin-top:18px!important;font-size:15px!important;color:var(--deep)!important;font-weight:600}
+.s-cta{margin-top:20px;width:100%}
+.s-feel{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}.s-feel li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px 14px 44px;position:relative;font-size:16px;line-height:1.5}.s-feel li::before{content:'✦';position:absolute;left:18px;top:13px;color:var(--rose)}
+.s-after{margin:16px 0 0;font-size:17px;color:var(--deep);font-weight:600;line-height:1.5}
+.s-nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:14px}.s-night{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px}.s-night b{display:block;font-size:15px;color:var(--deep)}.s-night small{display:block;font-size:14px;color:var(--soft);line-height:1.35}.s-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--paper);display:grid;place-items:center;color:var(--rose)}.s-ic svg{width:22px;height:22px}
+.s-about{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.s-about img{width:110px;height:110px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--paper)}.s-about .prose{flex:1;min-width:220px}
+.s-voice{margin:12px 0 0}.s-voice blockquote{margin:0;font-size:16px;line-height:1.55;color:var(--ink);font-style:italic}.s-voice figcaption{margin-top:8px;color:var(--soft);font-size:14px;font-weight:600}
+.s-buy{border:2px solid var(--blush);box-shadow:0 20px 40px -30px #8a5f63}
+.s-pernight{margin:6px 0 4px;font-size:14px;color:var(--soft)}
+.s-trust{margin:4px 0 0;text-align:center;font-size:13px;color:var(--soft)}
+.s-faq{display:grid;gap:10px;margin-top:14px}.s-faq details{margin:0}.s-faq summary{cursor:pointer;font-weight:600;color:var(--deep);list-style:none;position:relative;padding-right:26px}.s-faq summary::after{content:'+';position:absolute;right:0;top:-2px;font-size:22px;color:var(--rose)}.s-faq details[open] summary::after{content:'–'}.s-faq details p{margin:10px 0 0;color:var(--soft);line-height:1.55}
 .end-card{background:linear-gradient(160deg,#fff,var(--paper));border:1.5px solid var(--blush)}.end-card .prose p{margin:0 0 8px}.card-text p+p{margin-top:2px}
 .tile.tile-edit{font:inherit;cursor:pointer;border:2px dashed var(--rose)}
 .tile.tbg-paper{background:var(--paper)}.tile.tbg-blush{background:var(--blush)}.tile.tbg-rose{background:var(--rose)}.tile.tbg-rose .ico{background:#ffffff66}
@@ -296,7 +307,7 @@ input[type=text],input[type=email],input[type=password],input[type=url],select{w
 .hint{background:var(--paper);border-radius:18px;padding:14px 16px;font-size:15px;color:var(--deep)}
 
 /* Verkauf */
-.price{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px}
+.price{display:flex;align-items:baseline;gap:4px 10px;margin:8px 0 4px;flex-wrap:wrap}.price b{white-space:nowrap}
 .price b{font-size:44px;font-weight:600;color:var(--deep)}
 .list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .list li{display:flex;gap:12px;align-items:flex-start}
@@ -352,7 +363,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-22';
+const BUILD='2026-12-22-23';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -500,11 +511,25 @@ function editHdBlock(n,i,fresh,isNew){
 }
 
 const SALES_DEFAULT={
-  title:'Die 12 *Rauhnächte*\nmit KindSein',
-  intro:'Zwölf heilige Nächte zwischen den Jahren. Jede Nacht steht für einen Monat Deines neuen Jahres. Diese App begleitet Dich durch jede einzelne davon.',
-  label:'Deine Begleitung',
+  title:'Die 12 *Rauhnächte*\nZeit für Dich zwischen den Jahren',
+  intro:'Zwölf magische Nächte, in denen die Welt ein wenig stiller wird. Jede Nacht steht für einen Monat Deines neuen Jahres.\n\nMit dieser App begleite ich Dich liebevoll durch jede einzelne Nacht – mit Ritualen, Meditationen, Journalfragen und Impulsen, die Dir helfen, das alte Jahr loszulassen und Dein neues Jahr bewusst zu gestalten.',
+  cta:'Ja, ich bin dabei',
+  feelTitle:'Kennst Du das?',
+  feel:'Das Jahr ist an Dir vorbeigerauscht, und Du hattest kaum Zeit, einmal durchzuatmen.\nDu spürst, dass Du etwas loslassen möchtest – weißt aber noch nicht genau, was.\nDu wünschst Dir, bewusster und mit mehr Klarheit ins neue Jahr zu gehen.\nDu möchtest die Rauhnächte feiern, weißt aber nicht, wie und wo Du anfangen sollst.',
+  feelText:'Dann sind die Rauhnächte genau richtig für Dich. Und ich nehme Dich an die Hand – Nacht für Nacht.',
+  nightsTitle:'Deine Reise durch die zwölf Nächte',
+  nights:'Einstimmung · Vorbereitung & Deine 13 Wünsche\n1. Nacht · Reinigung & Dankbarkeit\n2. Nacht · Verbinde Dich mit Dir selbst\n3. Nacht · Öffne Dein Herz\n4. Nacht · Neues darf kommen, Altes darf gehen\n5. Nacht · Selbstliebe & Freundschaft\n6. Nacht · Vergebung\n7. Nacht · Selbstfürsorge\n8. Nacht · Neubeginn\n9. Nacht · Innere Fülle\n10. Nacht · Im Hier und Jetzt\n11. Nacht · Der Sinn meines Lebens\n12. Nacht · Alles darf, nichts muss',
+  forTitle:'Für Dich, wenn Du …',
+  forList:'Dir eine bewusste Auszeit vom Trubel der Feiertage wünschst\ndie Rauhnächte zum ersten Mal erleben möchtest – oder sie schon lange liebst\nDein neues Jahr mit Klarheit, Vertrauen und offenem Herzen beginnen möchtest\nDir jeden Tag nur ein paar Minuten nehmen kannst und trotzdem tief eintauchen möchtest',
+  aboutTitle:'Über mich',
+  about:'',
+  voicesTitle:'Das sagen Teilnehmerinnen',
+  voices:'',
+  label:'Deine Begleitung durch die Rauhnächte',
   priceNote:'einmalig, inkl. MwSt.',
-  benefits:'Für jede Nacht eine eigene Kachel, dazu Deine Einstimmung\nImpulse, Rituale und Meditationen als PDF, Video und Audio\nErinnerung morgens um 8 Uhr und abends um 20 Uhr, damit Du keine Nacht verpasst\nDauerhafter Zugang: Du kannst alles auch nach den Rauhnächten und in den kommenden Jahren nutzen\nLäuft wie eine App auf Deinem Handy',
+  benefits:'*Jeden Tag eine liebevolle Begleitung:* Impulse, Rituale und Journalfragen für jede Nacht\n*Meditationen, Videos & Yoga* zum Mitmachen – ganz in Deinem Tempo\n*Dein persönliches Journal* unter jeder Nacht – am Ende als PDF zum Aufbewahren\n*Dein digitales Vision Board* für Deine Wünsche und Träume\n*Das 13-Wünsche-Ritual* mit Anleitung, Einkaufsliste und Räucher-Tipps\n*Persönliche Human-Design-Impulse* – auf Wunsch passend zu Deinem Typ\n*Sanfte Erinnerungen* morgens und abends, zu Deinen Wunschzeiten\n*Dauerhafter Zugang* – auch für alle kommenden Rauhnächte\nLäuft wie eine App auf Deinem Handy – ohne App Store',
+  faqTitle:'Häufige Fragen',
+  faq:'Ich kenne die Rauhnächte noch gar nicht. Ist das trotzdem etwas für mich?\nJa, unbedingt. In der App erkläre ich Dir alles von Anfang an: was die Rauhnächte sind, was Du brauchst und wie Du jede Nacht gestalten kannst.\n\nWie viel Zeit brauche ich pro Tag?\nSo viel, wie Du Dir schenken möchtest. Schon 10 bis 15 Minuten am Abend reichen. Alles darf, nichts muss.\n\nWas ist, wenn ich eine Nacht verpasse?\nKein Problem. Alle Inhalte bleiben für Dich offen, Du kannst jederzeit nachholen.\n\nBrauche ich eine App aus dem App Store?\nNein. Du öffnest die Rauhnacht-App im Browser und kannst sie mit einem Fingertipp auf Deinen Startbildschirm legen. Sie funktioniert auf iPhone, Android und am Computer.\n\nWie lange habe ich Zugang?\nDauerhaft. Du kannst die App auch in den kommenden Jahren für Deine Rauhnächte nutzen.\n\nWie bekomme ich meinen Zugang?\nDirekt nach der Zahlung bekommst Du eine E-Mail mit Deinem persönlichen Anmelde-Link. Ein Passwort brauchst Du nicht.',
   moreTitle:'',
   more:'',
   buyerTitle:'Schon gekauft?',
@@ -512,11 +537,25 @@ const SALES_DEFAULT={
 };
 const SALES_FIELDS=[
   ['title','Überschrift','area','Neue Zeile mit Enter. Wörter zwischen *Sternchen* werden fett.'],
-  ['intro','Einleitung','area',''],
+  ['intro','Einleitung','area','Leere Zeile = neuer Absatz.'],
+  ['cta','Text auf dem Button oben','text',''],
+  ['feelTitle','Abschnitt „Kennst Du das?“: Überschrift','text','Leer lassen, um den Abschnitt auszublenden.'],
+  ['feel','Abschnitt „Kennst Du das?“: Punkte','area','Ein Punkt pro Zeile.'],
+  ['feelText','Abschnitt „Kennst Du das?“: Satz darunter','area',''],
+  ['nightsTitle','Übersicht der Nächte: Überschrift','text','Leer lassen, um den Abschnitt auszublenden.'],
+  ['nights','Übersicht der Nächte','area','Eine Nacht pro Zeile, Name und Thema mit · trennen.'],
+  ['forTitle','Abschnitt „Für Dich, wenn …“: Überschrift','text','Leer lassen, um den Abschnitt auszublenden.'],
+  ['forList','Abschnitt „Für Dich, wenn …“: Punkte','area','Ein Punkt pro Zeile.'],
+  ['aboutTitle','Über mich: Überschrift','text',''],
+  ['about','Über mich: Text','area','Erscheint mit Deinem Foto aus dem Kontaktbereich. Leer lassen = Abschnitt ausgeblendet.'],
+  ['voicesTitle','Stimmen: Überschrift','text',''],
+  ['voices','Stimmen von Teilnehmerinnen','area','Bitte nur echte Rückmeldungen. Jede Stimme als eigener Absatz (leere Zeile dazwischen), letzte Zeile = Name, z. B. „Sabine, 42“. Leer lassen = ausgeblendet.'],
   ['label','Kleine Überschrift über dem Preis','text',''],
   ['priceNote','Text neben dem Preis','text',''],
-  ['benefits','Was ist enthalten?','area','Ein Punkt pro Zeile.'],
-  ['moreTitle','Zusätzlicher Abschnitt: Überschrift (optional)','text','Erscheint unter dem Kaufbereich, z. B. „Was sind die Rauhnächte?“ oder „Über mich“.'],
+  ['benefits','Was ist enthalten?','area','Ein Punkt pro Zeile. *Sternchen* = fett.'],
+  ['faqTitle','Häufige Fragen: Überschrift','text','Leer lassen, um den Abschnitt auszublenden.'],
+  ['faq','Häufige Fragen','area','Erste Zeile = Frage, darunter die Antwort. Zwischen zwei Fragen eine leere Zeile.'],
+  ['moreTitle','Zusätzlicher Abschnitt: Überschrift (optional)','text',''],
   ['more','Zusätzlicher Abschnitt: Text (optional)','area','Leere Zeile = neuer Absatz. *Sternchen* = fett.'],
   ['buyerTitle','Bereich „Schon gekauft?“: Überschrift','text',''],
   ['buyerText','Bereich „Schon gekauft?“: Text','area',''],
@@ -674,6 +713,12 @@ function legal(){
   return `<div class="legal"><a href="${CFG.academy}/impressum">Impressum</a><a href="${CFG.academy}/datenschutz">Datenschutz</a><a href="${CFG.academy}/agb">AGB</a><a href="${CFG.academy}/widerruf">Widerruf</a></div>`;
 }
 
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function salesWhen(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();
+  if((m===11)||(m===12&&day<24)) return 'Die erste Rauhnacht beginnt am 24. Dezember. Mit Deiner Einstimmung kannst Du sofort nach dem Kauf starten.';
+  if((m===12&&day>=24)||(m===1&&day<=5)) return 'Die Rauhnächte haben begonnen – Du kannst jederzeit einsteigen und verpasste Nächte in Ruhe nachholen.';
+  return 'Dein Zugang gilt dauerhaft – auch für alle kommenden Rauhnächte. Du kannst Dich schon jetzt in Ruhe einstimmen.'}
+async function publicPhoto(path){try{const r=await fetch(CFG.sb+'/storage/v1/object/sign/rauhnaechte/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'content-type':'application/json'},body:'{"expiresIn":3600}'});if(!r.ok)return'';const j=await r.json();return j.signedURL?CFG.sb+'/storage/v1'+j.signedURL:''}catch{return''}}
 function viewSales(note='',preview=null){
   setChrome(false);
   const S=preview||sales;
@@ -685,11 +730,21 @@ function viewSales(note='',preview=null){
     <h1 style="margin-top:0">${rich(S.title).replace(/\n/g,'<br>')}</h1>
     <div class="rule"></div>
     ${paras(S.intro)}
-    <div class="card">
+    <p class="s-when">${esc(salesWhen())}</p>
+    <a class="btn s-cta" href="#kaufen" data-scroll>${esc(S.cta||'Ja, ich bin dabei')} · ${esc(euro(P))}</a>
+  </section>
+  ${S.feelTitle&&lines(S.feel).length?`<section class="block"><h2>${rich(S.feelTitle)}</h2><ul class="s-feel">${lines(S.feel).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul>${S.feelText?`<p class="s-after">${rich(S.feelText)}</p>`:''}</section>`:''}
+  ${S.nightsTitle&&lines(S.nights).length?`<section class="block"><h2>${rich(S.nightsTitle)}</h2><div class="s-nights">${lines(S.nights).map((l,i)=>{const [a,...b]=l.split(/\s*·\s*/);return `<div class="s-night"><span class="s-ic">${i<13?nightIcon(i):nightIcon(8)}</span><div><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' · '))}</small>`:''}</div></div>`}).join('')}</div></section>`:''}
+  ${S.forTitle&&lines(S.forList).length?`<section class="block"><h2>${rich(S.forTitle)}</h2><div class="card"><ul class="list">${lines(S.forList).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul></div></section>`:''}
+  ${String(S.about||'').trim()?`<section class="block"><h2>${rich(S.aboutTitle||'Über mich')}</h2><div class="card s-about"><img id="sPhoto" alt="" hidden><div class="prose">${paras(S.about)}</div></div></section>`:''}
+  ${String(S.voices||'').trim()?`<section class="block"><h2>${rich(S.voicesTitle||'Stimmen')}</h2>${String(S.voices).split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).map(v=>{const l=v.split('\n');const who=l.length>1?l.pop():'';return `<figure class="card s-voice"><blockquote>„${rich(l.join(' ')).replace(/^„|“$/g,'')}“</blockquote>${who?`<figcaption>– ${esc(who.replace(/^[-–—]\s*/,''))}</figcaption>`:''}</figure>`}).join('')}</section>`:''}
+  <section class="block" id="kaufen">
+    <div class="card s-buy">
       ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
       <div class="eyebrow">${esc(S.label)}</div>
       <div class="price" id="priceBox"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
-      ${items.length?`<ul class="list">${items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}
+      <p class="s-pernight">Das sind rund ${esc(euro(Math.round(P/12)))} pro Nacht – für eine Begleitung, die Dir jedes Jahr wieder offensteht.</p>
+      ${items.length?`<ul class="list">${items.map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul>`:''}
       <form id="buy" class="stack" novalidate>
         <label>Wie darf ich Dich begrüßen?<select id="buySal">${SAL_OPTS('liebe')}</select></label>
         <label>Dein Vorname<input type="text" id="buyName" maxlength="60" autocomplete="given-name" placeholder="Damit ich Dich persönlich begrüßen kann"></label>
@@ -699,9 +754,11 @@ function viewSales(note='',preview=null){
           <span>Ich stimme ausdrücklich zu, dass mit der Bereitstellung der digitalen Inhalte sofort begonnen wird. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere. Es gelten die <a href="${CFG.academy}/agb">AGB</a> und die <a href="${CFG.academy}/datenschutz">Datenschutzerklärung</a>.</span></label>
         <button class="btn" id="buyBtn">Zahlungspflichtig bestellen · ${esc(euro(P))}</button>
         <p class="msg" id="buyMsg"></p>
+        <p class="s-trust">🔒 Sichere Zahlung · Sofort-Zugang per E-Mail · Dauerhaft für Dich</p>
       </form>
     </div>
   </section>
+  ${S.faqTitle&&String(S.faq||'').trim()?`<section class="block"><h2>${rich(S.faqTitle)}</h2><div class="s-faq">${String(S.faq).split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).map(v=>{const [q,...a]=v.split('\n');return `<details class="card"><summary>${rich(q)}</summary>${paras(a.join('\n'))}</details>`}).join('')}</div><a class="btn s-cta" href="#kaufen" data-scroll style="margin-top:18px">${esc(S.cta||'Ja, ich bin dabei')} · ${esc(euro(P))}</a></section>`:''}
   ${S.moreTitle||S.more?`<section class="block">${S.moreTitle?`<h2>${rich(S.moreTitle)}</h2>`:''}<div class="card prose">${paras(S.more)}</div></section>`:''}
   <section class="block">
     <h2>${rich(S.buyerTitle)}</h2>
@@ -714,6 +771,8 @@ function viewSales(note='',preview=null){
     </form>
   </section>
   ${legal()}`;
+  app.querySelectorAll('[data-scroll]').forEach(a=>a.onclick=e=>{e.preventDefault();$('kaufen').scrollIntoView({behavior:'smooth',block:'start'})});
+  if($('sPhoto')&&contact.photo) publicPhoto(contact.photo).then(u=>{if(u&&$('sPhoto')){$('sPhoto').src=u;$('sPhoto').hidden=false}});
   if(preview){$('pvBack').onclick=()=>viewSalesEditor(preview);app.querySelectorAll('form').forEach(f=>f.onsubmit=e=>e.preventDefault());window.scrollTo(0,0);return}
   let applied=null; // {code, final_cents, price_cents, label}
   const drawPrice=()=>{
@@ -1020,7 +1079,7 @@ function viewSalesEditor(draft){
     <p>Das sehen Besucherinnen, bevor sie kaufen. Zustimmungstext und Bestell-Button sind aus rechtlichen Gründen fest, der Preis im Button passt sich an.</p>
     <form id="seForm" class="card stack" style="margin-top:0">
       <label>Preis in Euro<input type="text" id="se_price" inputmode="decimal" value="${esc(euro(S.priceCents??priceCents).replace(' €',''))}"><span class="small muted" style="font-weight:500">Zum Beispiel 19 oder 24,90. Gilt sofort für neue Käufe. Wer schon gekauft hat, behält den Zugang.</span></label>
-      ${SALES_FIELDS.map(([k,l,t,h])=>`<label>${esc(l)}${t==='area'?`<textarea id="se_${k}" rows="${k==='more'||k==='benefits'?7:3}">${esc(S[k])}</textarea>`:`<input type="text" id="se_${k}" value="${esc(S[k])}">`}${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`).join('')}
+      ${SALES_FIELDS.map(([k,l,t,h])=>`<label>${esc(l)}${t==='area'?`<textarea id="se_${k}" rows="${['more','benefits','faq','nights','about','voices','intro'].includes(k)?8:3}">${esc(S[k])}</textarea>`:`<input type="text" id="se_${k}" value="${esc(S[k])}">`}${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`).join('')}
       <button type="button" class="btn line" id="sePreview">Vorschau ansehen</button>
       <button class="btn" id="seSave">Speichern</button>
       <button type="button" class="back" id="seReset" style="justify-content:center;margin:0">Auf Standardtexte zurücksetzen</button>
