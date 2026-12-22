@@ -326,7 +326,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-11';
+const BUILD='2026-12-22-12';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -537,8 +537,7 @@ function viewSales(note='',preview=null){
   app.innerHTML=`
   ${preview?`<div class="hint" style="margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b>Vorschau – noch nicht gespeichert</b><button class="btn small" id="pvBack">Zurück zum Bearbeiten</button></div>`:''}
   <section class="hero">
-    <div class="date">${esc(longDate())}</div>
-    <h1>${rich(S.title).replace(/\n/g,'<br>')}</h1>
+    <h1 style="margin-top:0">${rich(S.title).replace(/\n/g,'<br>')}</h1>
     <div class="rule"></div>
     ${paras(S.intro)}
     <div class="card">
