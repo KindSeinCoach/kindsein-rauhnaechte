@@ -186,6 +186,24 @@ dialog.wide{max-width:760px}
 .code-name{font-weight:700;font-size:20px;letter-spacing:.08em;color:var(--deep)}
 .code-state{background:var(--paper);color:var(--deep);border-radius:14px;padding:4px 12px;font-weight:600;font-size:13px}
 .code-card.off{opacity:.65}
+/* Journal */
+.journal-block textarea{margin-top:14px;min-height:180px;line-height:1.6}
+.j-entry{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:16px}
+.j-head h2{margin:2px 0 10px;font-size:24px}.j-head h2 b{font-weight:600;color:var(--rose)}
+.j-date{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:600;color:var(--soft)}
+.j-text{font-size:17px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
+.j-name{font-size:20px;font-weight:600;color:var(--deep);margin:6px 0 0}
+@media print{
+  @page{margin:16mm 14mm}
+  body{padding:0!important;background:#fff}
+  .top,.tabbar,.no-print,.legal,.upd,dialog{display:none!important}
+  .wrap,main{max-width:none!important;padding:0!important}
+  .journal-hero{box-shadow:none!important;border:0!important;background:#fff!important;padding:0 0 8px!important;margin:0!important}
+  .j-head{break-after:avoid;page-break-after:avoid}
+  .j-entry{border:0;border-top:1.5px solid var(--blush);border-radius:0;padding:14px 0 6px;margin:0}
+  .j-text{font-size:12pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 /* Formulare */
 label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
 textarea{width:100%;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;font:500 16px/1.5 Quicksand,system-ui,sans-serif;color:var(--ink);resize:vertical}
@@ -267,7 +285,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-21-8';
+const BUILD='2026-12-22-1';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -418,7 +436,7 @@ function nameDialog(){
   $('nmForm').onsubmit=async e=>{e.preventDefault();try{await saveName($('nmIn').value);d.close();render()}catch(err){$('nmMsg').className='msg err';$('nmMsg').textContent=err.message}};
 }
 async function loadContent(){
-  const [,dn]=await Promise.all([loadPages(),api('/rest/v1/rauhnacht_done?select=night')]);
+  const [,dn]=await Promise.all([loadPages(),api('/rest/v1/rauhnacht_done?select=night'),loadJournal().catch(()=>{})]);
   done=new Set((dn||[]).map(d=>d.night));
 }
 
@@ -580,6 +598,7 @@ function viewHome(focus){
   </section>
   <section class="block">
     <a class="card row" href="#vision" style="text-decoration:none;align-items:center;color:inherit"><span class="ico">${BICON.note}</span><div style="flex:1"><h2 style="margin:0">Dein Vision Board</h2><div class="muted">Bilder und Wünsche für ${visionYear()}</div></div><span aria-hidden="true">→</span></a>
+    <a class="card row" href="#journal" style="text-decoration:none;align-items:center;color:inherit;margin-top:14px"><span class="ico">${BICON.text}</span><div style="flex:1"><h2 style="margin:0">Mein Journal</h2><div class="muted">Alle Deine Einträge – auch als PDF</div></div><span aria-hidden="true">→</span></a>
   </section>
   <section class="block" id="naechte">
     <h2>Deine Nächte</h2>
@@ -775,6 +794,65 @@ async function publish(n){
     pages.live[n]=structuredClone(blocks);heroes.live[n]=structuredClone(hero);
     drawToolbar(n);setSaveState('✓ Online gespeichert – alle sehen jetzt diese Version');
   }catch(e){drawToolbar(n);setSaveState('Online speichern fehlgeschlagen: '+e.message,true)}
+}
+
+/* ---------------- Journal ---------------- */
+let journal={}; // night -> {text, updated_at}
+async function loadJournal(){
+  const r=await api('/rest/v1/rauhnacht_journal?select=night,text,updated_at&user_id=eq.'+me.id);
+  journal={};(r||[]).forEach(x=>journal[x.night]=x);
+}
+const jTimers={};
+function saveJournal(n,text,now){
+  clearTimeout(jTimers[n]);
+  const run=async()=>{
+    const st=$('jState');if(st&&location.hash==='#nacht-'+n){st.className='small muted';st.textContent='Wird gespeichert …'}
+    try{
+      await api('/rest/v1/rauhnacht_journal?on_conflict=user_id,night',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:me.id,night:n,text,updated_at:new Date().toISOString()})});
+      journal[n]={text,updated_at:new Date().toISOString()};
+      const s2=$('jState');if(s2&&location.hash==='#nacht-'+n){s2.className='small muted';s2.textContent='✓ Gespeichert'}
+    }catch(e){const s2=$('jState');if(s2){s2.className='small msg err';s2.textContent='Nicht gespeichert – bitte prüfe Deine Verbindung.'}}
+  };
+  if(now) return run();
+  jTimers[n]=setTimeout(run,900);
+}
+function journalCard(n){
+  return `<section class="block journal-block"><div class="card">
+    <div class="row" style="align-items:center"><span class="ico">${BICON.text}</span><div style="flex:1"><h2 style="margin:0">Mein Journal</h2><div class="muted small">Nur Du kannst das lesen. Es wird automatisch gespeichert.</div></div></div>
+    <textarea id="jText" rows="8" maxlength="20000" placeholder="${n?`Was hat diese Nacht in Dir bewegt? Was nimmst Du mit in den ${esc(NIGHTS[n].month)}?`:'Was möchtest Du loslassen? Was darf im neuen Jahr zu Dir kommen?'}">${esc(journal[n]?.text||'')}</textarea>
+    <div class="row" style="align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px"><span id="jState" class="small muted">${journal[n]?.text?'✓ Gespeichert':''}</span><a href="#journal" class="back" style="margin:0">Ganzes Journal ansehen &amp; als PDF speichern →</a></div>
+  </div></section>`;
+}
+function bindJournal(n){
+  const t=$('jText');if(!t)return;
+  const grow=()=>{t.style.height='auto';t.style.height=Math.min(Math.max(t.scrollHeight+4,180),900)+'px'};grow();
+  t.oninput=()=>{grow();const st=$('jState');st.className='small muted';st.textContent='…';saveJournal(n,t.value.replace(/\r/g,''))};
+  t.onblur=()=>{if(jTimers[n]){saveJournal(n,t.value.replace(/\r/g,''),true)}};
+}
+// Ungespeichertes vor dem Verlassen der Seite sichern
+addEventListener('pagehide',()=>{const t=$('jText'),m=location.hash.match(/^#nacht-(\d+)$/);if(t&&m&&jTimers[+m[1]])saveJournal(+m[1],t.value,true)});
+
+async function viewJournal(){
+  setChrome(true);tab('naechte');
+  app.innerHTML=`<button class="back no-print" id="back">← Alle Nächte</button><div id="jWrap"><p class="msg"><span class="spin"></span> Dein Journal wird geladen …</p></div>${legal()}`;
+  $('back').onclick=()=>{location.hash='#naechte'};
+  window.scrollTo(0,0);
+  try{await loadJournal()}catch(e){$('jWrap').innerHTML=`<p class="msg err">${esc(e.message)}</p>`;return}
+  if(location.hash!=='#journal')return;
+  const entries=NIGHTS.filter(x=>(journal[x.n]?.text||'').trim());
+  const year=new Date().getMonth()===11?new Date().getFullYear():new Date().getFullYear()-1;
+  $('jWrap').innerHTML=`
+    <section class="hero journal-hero"><div class="date">Rauhnächte ${year}/${String(year+1).slice(2)}</div>
+      <h1>Mein<br><b>Rauhnacht-Journal</b></h1>${firstName?`<p class="j-name">${esc(firstName)}</p>`:''}<div class="rule"></div>
+      <p class="no-print">Hier findest Du alle Deine Gedanken aus den zwölf Nächten. Speichere es als PDF oder drucke es aus.</p></section>
+    <div class="stack no-print"><button class="btn" id="jPrint" ${entries.length?'':'disabled'}>Als PDF speichern / drucken</button>
+      <p class="small muted" style="margin:0">Im Druckfenster bei „Ziel“ bzw. „Drucker“ <b>„Als PDF sichern“</b> wählen. Auf dem iPhone: Teilen-Symbol → Drucken → mit zwei Fingern ins Vorschaubild zoomen → Teilen → In Dateien sichern.</p></div>
+    ${entries.length?entries.map(x=>{const H=heroOf(x.n,heroLive(x.n));return `<article class="j-entry">
+      <div class="j-head"><span class="j-date">${esc(H.date)}</span><h2>${esc(H.title)}${H.sub?` <b>· ${esc(H.sub)}</b>`:''}</h2></div>
+      <div class="j-text">${esc(journal[x.n].text).replace(/\n/g,'<br>')}</div>
+      <a class="back no-print" href="#nacht-${x.n}" style="margin:6px 0 0">Bearbeiten →</a></article>`}).join('')
+      :`<div class="empty" style="margin-top:20px">Du hast noch nichts in Dein Journal geschrieben. Öffne eine Nacht und schreibe unten in das Feld „Mein Journal“.</div>`}`;
+  if($('jPrint')) $('jPrint').onclick=()=>{document.title='Mein Rauhnacht-Journal'+(firstName?' – '+firstName:'');window.print();setTimeout(()=>{document.title='Die 12 Rauhnächte · KindSein'},1500)};
 }
 
 /* ---------------- Gutscheincodes (Admin) ---------------- */
@@ -1017,6 +1095,7 @@ async function viewNight(n){
   </section>
   <div class="blocks" id="blocks"><p class="msg"><span class="spin"></span> Inhalte werden geladen …</p></div>
   </div>
+  ${editMode?'':journalCard(n)}
   <div class="done-row"><button class="btn ${done.has(n)?'line':''}" id="doneBtn">${done.has(n)?'✓ Erledigt':'Als erledigt markieren'}</button></div>
   <div class="done-row">
     ${n>0?`<a class="btn line small" style="flex:1" href="#nacht-${n-1}">← ${n-1?n-1+'. Nacht':'Einstimmung'}</a>`:''}
@@ -1027,6 +1106,7 @@ async function viewNight(n){
   $('doneBtn').onclick=()=>toggleDone(n);
   if(isAdmin) drawToolbar(n);
   if($('heroEdit')) $('heroEdit').onclick=()=>editHero(n);
+  bindJournal(n);
   window.scrollTo(0,0);
   await drawBlocks(n);
 }
@@ -1489,6 +1569,7 @@ function render(){
   if(!hasAccess&&!isAdmin) return viewNoAccess();
   const h=location.hash.slice(1);
   if(h==='vision'){editMode=null;return viewVision()}
+  if(h==='journal'){editMode=null;return viewJournal()}
   if(h==='gutscheine'&&isAdmin){editMode=null;return viewCodes()}
   if(h==='verkaufsseite'&&isAdmin){editMode=null;return viewSalesEditor()}
   const mN=h.match(/^nacht-(\d{1,2})$/);
