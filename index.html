@@ -218,6 +218,7 @@ dialog.wide{max-width:760px}
 .code-card.off{opacity:.65}
 /* Journal */
 .journal-block textarea{margin-top:14px;min-height:180px;line-height:1.6}
+.journal-block h2.j-title{margin:0;font-size:18px;font-weight:600}.j-details #jSum{font-size:14px;line-height:1.4}.journal-block .ico svg{width:34px;height:34px}
 .j-details>summary{list-style:none;cursor:pointer}.j-details>summary::-webkit-details-marker{display:none}
 .j-chev{font-size:26px;line-height:1;color:var(--rose);transition:transform .2s;align-self:center}
 .j-details[open] .j-chev{transform:rotate(180deg)}
@@ -329,7 +330,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-16';
+const BUILD='2026-12-22-17';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -401,6 +402,7 @@ let sales={...SALES_DEFAULT};
 let priceCents=1900;
 const CONTACT_DEFAULT={title:'Hilfe & Kontakt',name:'',role:'',text:'Du hast eine Frage oder etwas klappt nicht? Schreib mir gern eine E-Mail.',email:'mail@kindsein.online',web:'',webLabel:'',photo:''};
 let contact={...CONTACT_DEFAULT};
+const PEN=SV('<path d="M5 17.5 15.8 6.7a2 2 0 0 1 2.9 2.9L7.9 20.4 4 21z"/><path d="M14.3 8.2l2.9 2.9"/><path d="M12.5 21c1.3-.9 2.3-.9 3.3 0s2.1.9 3.4 0" stroke-linecap="round"/>');
 const CARD_DEFAULT={cardJournal:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Journal</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Alle Deine Einträge – auch als PDF</span></p>',
   cardVision:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Vision Board</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Bilder und Wünsche für {Jahr}</span></p>'};
 const cardHtml=k=>fillTokens(renderRich(home[k]||CARD_DEFAULT[k])).replace(/\{Jahr\}/g,visionYear());
@@ -717,7 +719,7 @@ function viewHome(focus){
   </section>
   <section class="block mini">
     ${isAdmin?`<button class="hero-edit" data-cedit="cardJournal">✎ Journal-Karte bearbeiten</button>`:''}
-    <a class="card row" href="#journal"><span class="ico">${BICON.text}</span><div class="prose card-text" style="flex:1">${cardHtml('cardJournal')}</div><span aria-hidden="true">→</span></a>
+    <a class="card row" href="#journal"><span class="ico">${PEN}</span><div class="prose card-text" style="flex:1">${cardHtml('cardJournal')}</div><span aria-hidden="true">→</span></a>
     ${isAdmin?`<button class="hero-edit" data-cedit="cardVision" style="margin-top:14px">✎ Vision-Board-Karte bearbeiten</button>`:''}
     <a class="card row" href="#vision"><span class="ico">${BICON.note}</span><div class="prose card-text" style="flex:1">${cardHtml('cardVision')}</div><span aria-hidden="true">→</span></a>
   </section>
@@ -1011,7 +1013,7 @@ function saveJournal(n,text,now){
 function journalCard(n){
   const has=!!(journal[n]?.text||'').trim();
   return `<section class="block journal-block"><details class="card j-details" id="jDet">
-    <summary class="row" style="align-items:center"><span class="ico">${BICON.text}</span><div style="flex:1"><h2 style="margin:0">Mein Journal</h2><div class="muted small" id="jSum">${has?'✓ Du hast hier schon etwas geschrieben – zum Lesen aufklappen':'Tippe hier, um Deine Gedanken aufzuschreiben'}</div></div><span class="j-chev" aria-hidden="true">⌄</span></summary>
+    <summary class="row" style="align-items:center"><span class="ico">${PEN}</span><div style="flex:1"><h2 class="j-title">Mein Journal</h2><div class="muted small" id="jSum">${has?'✓ Du hast hier schon etwas geschrieben – zum Lesen aufklappen':'Tippe hier, um Deine Gedanken aufzuschreiben'}</div></div><span class="j-chev" aria-hidden="true">⌄</span></summary>
     <div class="muted small" style="margin-top:12px">Nur Du kannst das lesen. Es wird automatisch gespeichert.</div>
     <textarea id="jText" rows="8" maxlength="20000" placeholder="${n?`Was hat diese Nacht in Dir bewegt? Was nimmst Du mit in den ${esc(NIGHTS[n].month)}?`:'Was möchtest Du loslassen? Was darf im neuen Jahr zu Dir kommen?'}">${esc(journal[n]?.text||'')}</textarea>
     <div class="row" style="align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px"><span id="jState" class="small muted">${journal[n]?.text?'✓ Gespeichert':''}</span><a href="#journal" class="back" style="margin:0">Ganzes Journal ansehen &amp; als PDF speichern →</a></div>
