@@ -351,7 +351,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-19';
+const BUILD='2026-12-22-20';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -367,6 +367,7 @@ const NIGHTS=[
  {n:10,date:'2. auf 3. Januar',text:'Heilung und Mitgefühl, für Dich und andere.'},
  {n:11,date:'3. auf 4. Januar',text:'Ahnen und Wurzeln. Dankbarkeit für Deine Herkunft.'},
  {n:12,date:'4. auf 5. Januar',text:'Vollendung. Die Ernte der zwölf Nächte und der Übergang ins neue Jahr.'},
+ {n:13,label:'Über die Rauhnächte',date:'Wissenswertes',text:'Was die Rauhnächte sind, woher sie kommen und was sie Dir schenken können.'},
 ].map(x=>({...x,label:x.label||x.n+'. Rauhnacht',month:MONTHS[x.n]||''}));
 const ICON={
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
@@ -396,8 +397,10 @@ const NIGHT_ICONS=[
  SV(`<path d="M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.5 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1.5-5.5-4z"/>`), // 11 Unendlichkeit
  SV(`<circle cx="12" cy="13" r="6.5"/><circle cx="10" cy="11.5" r="1"/><circle cx="14" cy="15" r="1.4"/><circle cx="14.3" cy="10.6" r=".6"/>${SPARK(4,4.5,1.8)}${SPARK(20,4,1.5)}${SPARK(20.5,20,1.3)}`), // 12 Vollmond
 ];
+NIGHT_ICONS[13]=SV(`<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>${SPARK(18.5,2.8,1.6)}`); // 13 Buch (Über die Rauhnächte)
+const ABOUT=13, TILE_ORDER=[13,0,1,2,3,4,5,6,7,8,9,10,11,12];
 const nightIcon=n=>n?NIGHT_ICONS[n]:ICON.candle;
-const ICON_NAMES=['Kerze','Mondsichel','Stern','Spirale','Kristall','Sonne','Dreiknoten','Lebensbaum','Funkeln','Auge','Lotus','Unendlichkeit','Vollmond'];
+const ICON_NAMES=['Kerze','Mondsichel','Stern','Spirale','Kristall','Sonne','Dreiknoten','Lebensbaum','Funkeln','Auge','Lotus','Unendlichkeit','Vollmond','Buch'];
 const TILE_BG=[['white','Weiß'],['paper','Zartrosa'],['blush','Rosé'],['rose','Altrosa'],['deep','Dunkel']];
 const tileCfg=n=>{const c=home.tiles?.[n];return c&&typeof c==='object'?c:{}};
 /* ---------------- Human Design ---------------- */
@@ -778,10 +781,10 @@ function viewNoAccess(){
   h.prepend(p);
 }
 
-function tileDefaults(n){return{label:n?n+'. Nacht':'Einstimmung',sub:n?NIGHTS[n].month:'Vorbereitung'}}
+function tileDefaults(n){return n===ABOUT?{label:'Über die Rauhnächte',sub:'Wissenswertes'}:{label:n?n+'. Nacht':'Einstimmung',sub:n?NIGHTS[n].month:'Vorbereitung'}}
 function nightTile(x,today){
   const dr=dirty(x.n),c=tileCfg(x.n),d=tileDefaults(x.n);
-  const ic=Number.isInteger(c.icon)&&c.icon>=0&&c.icon<=12?nightIcon(c.icon):nightIcon(x.n);
+  const ic=Number.isInteger(c.icon)&&c.icon>=0&&c.icon<=13?nightIcon(c.icon):nightIcon(x.n);
   const bg=TILE_BG.some(b=>b[0]===c.bg)&&c.bg!=='white'?' tbg-'+c.bg:'';
   const st=[/^#[0-9a-f]{6}$/i.test(c.color||'')?'color:'+c.color:'',c.size>=12&&c.size<=30?'font-size:'+c.size+'px':''].filter(Boolean).join(';');
   const tag=tilesEditing?'button type="button" data-tile="'+x.n+'"':'a href="#nacht-'+x.n+'"';
@@ -869,7 +872,7 @@ function viewHome(focus){
   <section class="block" id="naechte">
     ${isAdmin?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="hero-edit" id="tilesEdit">✎ Überschrift bearbeiten</button><button class="hero-edit" id="tilesMode">${tilesEditing?'✓ Fertig mit Kacheln':'✎ Kacheln bearbeiten'}</button></div>${tilesEditing?'<p class="hint small" style="margin:0 0 12px">Tippe auf eine Kachel, um sie zu bearbeiten.</p>':''}`:''}
     <div class="prose tiles-head">${fillTokens(renderRich(home.tilesHtml||TILES_DEFAULT))}</div>
-    <div class="tiles">${NIGHTS.map(x=>nightTile(x,t)).join('')}</div>
+    <div class="tiles">${TILE_ORDER.map(i=>nightTile(NIGHTS[i],t)).join('')}</div>
   </section>
   ${hd===null?`<section class="block mini">${hdInvite()}</section>`:''}
   <section class="block mini">
@@ -1483,15 +1486,16 @@ async function viewNight(n){
   </section>
   <div class="blocks" id="blocks"><p class="msg"><span class="spin"></span> Inhalte werden geladen …</p></div>
   </div>
-  ${editMode?'':journalCard(n)}
-  <div class="done-row"><button class="btn ${done.has(n)?'line':''}" id="doneBtn">${done.has(n)?'✓ Erledigt':'Als erledigt markieren'}</button></div>
+  ${editMode||n===ABOUT?'':journalCard(n)}
+  ${n===ABOUT?'':`<div class="done-row"><button class="btn ${done.has(n)?'line':''}" id="doneBtn">${done.has(n)?'✓ Erledigt':'Als erledigt markieren'}</button></div>`}
   <div class="done-row">
-    ${n>0?`<a class="btn line small" style="flex:1" href="#nacht-${n-1}">← ${n-1?n-1+'. Nacht':'Einstimmung'}</a>`:''}
+    ${n===ABOUT?`<a class="btn small" style="flex:1" href="#nacht-0">Weiter zur Einstimmung →</a>`:n===0?`<a class="btn line small" style="flex:1" href="#nacht-13">← Über die Rauhnächte</a>`:''}
+    ${n>0&&n<ABOUT?`<a class="btn line small" style="flex:1" href="#nacht-${n-1}">← ${n-1?n-1+'. Nacht':'Einstimmung'}</a>`:''}
     ${n<12?`<a class="btn line small" style="flex:1" href="#nacht-${n+1}">${n+1}. Nacht →</a>`:''}
   </div>
   ${legal()}`;
   $('back').onclick=()=>{editMode=null;location.hash='#naechte'};
-  $('doneBtn').onclick=()=>toggleDone(n);
+  if($('doneBtn')) $('doneBtn').onclick=()=>toggleDone(n);
   if(isAdmin) drawToolbar(n);
   if($('heroEdit')) $('heroEdit').onclick=()=>editHero(n);
   bindJournal(n);
@@ -1967,7 +1971,7 @@ function render(){
   if(h==='verkaufsseite'&&isAdmin){editMode=null;return viewSalesEditor()}
   if(h==='profil'||h==='erinnerung'){editMode=null;return viewProfile()}
   const mN=h.match(/^nacht-(\d{1,2})$/);
-  if(mN&&+mN[1]<=12) return viewNight(+mN[1]);
+  if(mN&&+mN[1]<=13) return viewNight(+mN[1]);
   editMode=null;
   viewHome(['naechte','hilfe'].includes(h)?h:null);
   if(['naechte','hilfe'].includes(h)) tab(h);
