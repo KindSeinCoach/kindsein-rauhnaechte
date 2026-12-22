@@ -111,7 +111,8 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-note.bg-deep{background:var(--deep);color:#fff}.b-note.bg-deep>span{color:var(--blush)}.b-note.bg-deep .prose,.b-note.bg-deep .prose a{color:#fff}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
-.card-text p{margin:0;line-height:1.35}.card-text p+p{margin-top:2px}
+.card-text p{margin:0;line-height:1.35}
+.end-card{background:linear-gradient(160deg,#fff,var(--paper));border:1.5px solid var(--blush)}.end-card .prose p{margin:0 0 8px}.card-text p+p{margin-top:2px}
 .tile.tile-edit{font:inherit;cursor:pointer;border:2px dashed var(--rose)}
 .tile.tbg-paper{background:var(--paper)}.tile.tbg-blush{background:var(--blush)}.tile.tbg-rose{background:var(--rose)}.tile.tbg-rose .ico{background:#ffffff66}
 .tile.tbg-deep{background:var(--deep);color:#fff}.tile.tbg-deep small{color:var(--blush)}.tile.tbg-deep .ico{background:#ffffff1f;color:var(--blush)}
@@ -351,7 +352,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-20';
+const BUILD='2026-12-22-21';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -446,7 +447,7 @@ function hdDialog(after){
 }
 function hdInvite(){
   return `<div class="hd-invite"><h3>✦ Dein persönlicher Human-Design-Impuls</h3>
-    <p>Freiwillig: Wenn Du mir Deinen Typ und Deine innere Autorität verrätst, bekommst Du in jeder Nacht einen Impuls, der genau zu Dir passt.</p>
+    <p>Human Design beschreibt, wie Du ganz persönlich mit Deiner Energie umgehst und gute Entscheidungen triffst – berechnet aus Deinen Geburtsdaten. Wenn Du Deinen Typ kennst und magst, bekommst Du in jeder Nacht zusätzlich einen Impuls, der genau zu Dir passt. Ganz freiwillig.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-hd="open">Typ eintragen</button><button class="btn line small" data-hd="no">Nein danke</button></div></div>`;
 }
 function bindHd(root){
@@ -460,7 +461,7 @@ function hdBlockHtml(b,adminEdit){
   if(adminEdit){const f=hdKeys().filter(([k])=>hasRich(b[k]));
     return `<div class="b-hd bg-${bg}"><div class="hd-head"><span>${noteIcon('spark')}</span><b>${title}</b></div><p class="hd-line" style="margin:0">${f.length} von ${hdKeys().length} Impulsen ausgefüllt${f.length?': '+f.map(x=>esc(x[2]+(x[1]==='Nicht-Selbst'?'':' ('+x[1]+')'))).join(', '):''}.</p><p class="hd-line" style="margin:6px 0 0">Jede Teilnehmerin sieht nur die Teile, die zu ihrem Typ und ihrer Autorität passen.</p></div>`}
   if(hd==='no') return '';
-  if(!hdOn()) return hdInvite();
+  if(!hdOn()) return '';
   const t=HD_TYPES[hd.type],secs=[];
   if(hasRich(b['t_'+hd.type])) secs.push(`<div class="hd-sec"><h4>Dein Typ &amp; Deine Strategie</h4><p class="hd-line">Strategie: ${esc(t.strat)}</p><div class="prose">${fillTokens(renderRich(b['t_'+hd.type]))}</div></div>`);
   if(hasRich(b['n_'+hd.type])) secs.push(`<div class="hd-sec"><h4>Dein Nicht-Selbst</h4><p class="hd-line">Thema: ${esc(t.notself)}</p><div class="prose">${fillTokens(renderRich(b['n_'+hd.type]))}</div></div>`);
@@ -526,7 +527,9 @@ const CONTACT_DEFAULT={title:'Hilfe & Kontakt',name:'',role:'',text:'Du hast ein
 let contact={...CONTACT_DEFAULT};
 const PEN=SV('<path d="M5 17.5 15.8 6.7a2 2 0 0 1 2.9 2.9L7.9 20.4 4 21z"/><path d="M14.3 8.2l2.9 2.9"/><path d="M12.5 21c1.3-.9 2.3-.9 3.3 0s2.1.9 3.4 0" stroke-linecap="round"/>');
 const CARD_DEFAULT={cardJournal:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Journal</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Alle Deine Einträge – auch als PDF</span></p>',
-  cardVision:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Vision Board</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Bilder und Wünsche für {Jahr}</span></p>'};
+  cardVision:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Vision Board</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Bilder und Wünsche für {Jahr}</span></p>',
+  cardEnd:'<p><b><span style="color: #c49b98; font-size: 26px;">Deine Rauhnächte sind vollendet ✨</span></b></p><p><span style="font-size: 14px;">Du hast Dir zwölf Nächte lang Zeit für Dich geschenkt – darauf darfst Du von Herzen stolz sein, {liebe} {Vorname}.</span></p><p><b><span style="color: #3b2a2c; font-size: 16px;">Dein 13. Wunsch</span></b></p><p><span style="font-size: 14px;">Ein Zettel ist in Deiner Schüssel übrig geblieben. Diesen Wunsch darfst Du nun selbst in Deine Hände nehmen. Lies ihn, schreib ihn Dir als tägliche Erinnerung ins Handy und kümmere Dich liebevoll um ihn – er ist Dein Geschenk an Dich.</span></p><p><b><span style="color: #3b2a2c; font-size: 16px;">Deine Schätze aus den Rauhnächten</span></b></p><ul><li><span style="font-size: 14px;">Speichere Dein Journal als PDF und lies es in ein paar Wochen noch einmal.</span></li><li><span style="font-size: 14px;">Schau Dir Dein Vision Board an oder speichere es als Hintergrundbild.</span></li><li><span style="font-size: 14px;">Achte in den kommenden Monaten darauf, was Dir die passende Rauhnacht gezeigt hat.</span></li></ul><p><span style="font-size: 14px;">Danke, dass Du diese besondere Zeit mit mir geteilt hast. Ich wünsche Dir ein wundervolles, liebevolles neues Jahr. ♡</span></p>'};
+function showEnd(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();return m===1&&(day>=6||(day===5&&d.getHours()>=12))&&day<=31}
 const cardHtml=k=>fillTokens(renderRich(home[k]||CARD_DEFAULT[k])).replace(/\{Jahr\}/g,visionYear());
 const TILES_DEFAULT='<p><span style="color: #454545; font-size: 32px;">Deine Nächte</span></p><p><span style="color: #7a6567; font-size: 17px;">Tippe auf eine Kachel, um die Nacht zu öffnen</span></p>';
 const HOME_DEFAULT={title:'Willkommen',text:'',html:'<p><b><span style="color: #c49b98; font-size: 40px;">Willkommen</span></b></p><p><span style="color: #c49b98; font-size: 26px;">zu Deinen Rauhnächten, {liebe} {Vorname}</span></p><p><span style="color: #7a6567; font-size: 18px;">Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jeden Tag einen Moment für Dich.</span></p>'};
@@ -539,7 +542,7 @@ async function loadSales(){
     const v=j?.[0]?.sales||{};
     sales={...SALES_DEFAULT};
     for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
-    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;for(const k of ['tilesHtml','cardJournal','cardVision']) if(typeof hm[k]==='string'&&hm[k].trim()) home[k]=hm[k];if(hm.tiles&&typeof hm.tiles==='object') home.tiles=hm.tiles;
+    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;for(const k of ['tilesHtml','cardJournal','cardVision','cardEnd']) if(typeof hm[k]==='string'&&hm[k].trim()) home[k]=hm[k];if(hm.tiles&&typeof hm.tiles==='object') home.tiles=hm.tiles;
     const ct=j?.[0]?.contact||{};contact={...CONTACT_DEFAULT};for(const k of Object.keys(CONTACT_DEFAULT)) if(typeof ct[k]==='string'&&(ct[k].trim()||k==='photo'||k==='name'||k==='role'||k==='web'||k==='webLabel'||k==='email')) contact[k]=ct[k];
     if(contact.photo&&!/^kontakt\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(contact.photo)) contact.photo='';
     const pc=Number(j?.[0]?.price_cents);if(Number.isInteger(pc)&&pc>=100)priceCents=pc;
@@ -840,7 +843,7 @@ function welcomeHtml(){
 function editHome(key='html'){
   const DEF=key==='html'?HOME_DEFAULT.html:key==='tilesHtml'?TILES_DEFAULT:CARD_DEFAULT[key];
   const d=$('dlg');d.classList.add('wide');
-  d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">${({html:'Willkommensbereich',tilesHtml:'Überschrift über den Kacheln',cardJournal:'Karte „Dein Journal“',cardVision:'Karte „Dein Vision Board“'})[key]}</h2>
+  d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">${({html:'Willkommensbereich',tilesHtml:'Überschrift über den Kacheln',cardJournal:'Karte „Dein Journal“',cardVision:'Karte „Dein Vision Board“',cardEnd:'Abschluss-Karte nach den Rauhnächten'})[key]}</h2>
     <div class="hint small" style="margin:0">Platzhalter: <b>{Vorname}</b> wird durch den Vornamen ersetzt, <b>{liebe}</b> durch „liebe“ oder „lieber“ (je nach gewählter Anrede, bei „Nur mit Vornamen“ fällt es weg). <b>{Liebe}</b> großgeschrieben, z. B. am Satzanfang.
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn line small" data-tok="{Vorname}">+ Vorname</button><button type="button" class="btn line small" data-tok="{liebe}">+ liebe/lieber</button><button type="button" class="btn line small" data-tok="{Liebe}">+ Liebe/Lieber</button></div></div>
     ${richEditor(home[key]||DEF,0)}
@@ -869,6 +872,8 @@ function viewHome(focus){
     ${isAdmin?`<button class="hero-edit" id="homeEdit">✎ Text bearbeiten</button>`:''}
     <div class="prose welcome-text">${welcomeHtml()}</div>
   </section>
+  ${showEnd()||isAdmin?`<section class="block mini" id="abschluss">${isAdmin?`<button class="hero-edit" data-cedit="cardEnd">✎ Abschluss-Karte bearbeiten</button>${showEnd()?'':'<p class="hint small" style="margin:6px 0 10px">Nur Du siehst diese Karte jetzt. Deine Teilnehmerinnen sehen sie vom 5. Januar (mittags) bis 31. Januar.</p>'}`:''}
+    <div class="card end-card"><div class="prose">${cardHtml('cardEnd')}</div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn small" href="#journal">Mein Journal als PDF</a><a class="btn line small" href="#vision">Mein Vision Board</a></div></div></section>`:''}
   <section class="block" id="naechte">
     ${isAdmin?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="hero-edit" id="tilesEdit">✎ Überschrift bearbeiten</button><button class="hero-edit" id="tilesMode">${tilesEditing?'✓ Fertig mit Kacheln':'✎ Kacheln bearbeiten'}</button></div>${tilesEditing?'<p class="hint small" style="margin:0 0 12px">Tippe auf eine Kachel, um sie zu bearbeiten.</p>':''}`:''}
     <div class="prose tiles-head">${fillTokens(renderRich(home.tilesHtml||TILES_DEFAULT))}</div>
