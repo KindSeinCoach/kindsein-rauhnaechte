@@ -120,7 +120,8 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .s-about{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.s-about img{width:110px;height:110px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--paper)}.s-about .prose{flex:1;min-width:220px}
 .s-voice{margin:12px 0 0}.s-voice blockquote{margin:0;font-size:16px;line-height:1.55;color:var(--ink);font-style:italic}.s-voice figcaption{margin-top:8px;color:var(--soft);font-size:14px;font-weight:600}
 .s-buy{border:2px solid var(--blush);box-shadow:0 20px 40px -30px #8a5f63}
-.s-pernight{margin:6px 0 4px;font-size:14px;color:var(--soft)}
+.hero .s-buy .s-pernight{margin:6px 0 4px;font-size:14px;color:var(--soft);line-height:1.45}
+.hero .s-buy .s-trust{margin:0;font-size:13px;line-height:1.5}.hero .s-buy .msg:empty{display:none}
 .s-trust{margin:4px 0 0;text-align:center;font-size:13px;color:var(--soft)}
 .s-faq{display:grid;gap:10px;margin-top:14px}.s-faq details{margin:0}.s-faq summary{cursor:pointer;font-weight:600;color:var(--deep);list-style:none;position:relative;padding-right:26px}.s-faq summary::after{content:'+';position:absolute;right:0;top:-2px;font-size:22px;color:var(--rose)}.s-faq details[open] summary::after{content:'–'}.s-faq details p{margin:10px 0 0;color:var(--soft);line-height:1.55}
 .end-card{background:linear-gradient(160deg,#fff,var(--paper));border:1.5px solid var(--blush)}.end-card .prose p{margin:0 0 8px}.card-text p+p{margin-top:2px}
@@ -363,7 +364,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-25';
+const BUILD='2026-12-22-26';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -727,14 +728,7 @@ function viewSales(note='',preview=null){
     <div class="rule"></div>
     ${paras(S.intro)}
     <p class="s-when">${esc(salesWhen())}</p>
-    <a class="btn s-cta" href="#kaufen" data-scroll>${esc(S.cta||'Ja, ich bin dabei')} · ${esc(euro(P))}</a>
-  </section>
-  ${S.feelTitle&&lines(S.feel).length?`<section class="block"><h2>${rich(S.feelTitle)}</h2><ul class="s-feel">${lines(S.feel).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul>${S.feelText?`<p class="s-after">${rich(S.feelText)}</p>`:''}</section>`:''}
-  ${S.nightsTitle&&lines(S.nights).length?`<section class="block"><h2>${rich(S.nightsTitle)}</h2><div class="s-nights">${lines(S.nights).map((l,i)=>{const [a,...b]=l.split(/\s*·\s*/);return `<div class="s-night"><span class="s-ic">${i<13?nightIcon(i):nightIcon(8)}</span><div><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' · '))}</small>`:''}</div></div>`}).join('')}</div></section>`:''}
-  ${S.forTitle&&lines(S.forList).length?`<section class="block"><h2>${rich(S.forTitle)}</h2><div class="card"><ul class="list">${lines(S.forList).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul></div></section>`:''}
-  ${String(S.about||'').trim()?`<section class="block"><h2>${rich(S.aboutTitle||'Über mich')}</h2><div class="card s-about"><img id="sPhoto" alt="" hidden><div class="prose">${paras(S.about)}</div></div></section>`:''}
-  <section class="block" id="kaufen">
-    <div class="card s-buy">
+    <div class="card s-buy" id="kaufen">
       ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
       <div class="eyebrow">${esc(S.label)}</div>
       <div class="price" id="priceBox"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
@@ -753,6 +747,10 @@ function viewSales(note='',preview=null){
       </form>
     </div>
   </section>
+  ${String(S.about||'').trim()?`<section class="block"><h2>${rich(S.aboutTitle||'Über mich')}</h2><div class="card s-about"><img id="sPhoto" alt="" hidden><div class="prose">${paras(S.about)}</div></div></section>`:''}
+  ${S.feelTitle&&lines(S.feel).length?`<section class="block"><h2>${rich(S.feelTitle)}</h2><ul class="s-feel">${lines(S.feel).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul>${S.feelText?`<p class="s-after">${rich(S.feelText)}</p>`:''}</section>`:''}
+  ${S.nightsTitle&&lines(S.nights).length?`<section class="block"><h2>${rich(S.nightsTitle)}</h2><div class="s-nights">${lines(S.nights).map((l,i)=>{const [a,...b]=l.split(/\s*·\s*/);return `<div class="s-night"><span class="s-ic">${i<13?nightIcon(i):nightIcon(8)}</span><div><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' · '))}</small>`:''}</div></div>`}).join('')}</div></section>`:''}
+  ${S.forTitle&&lines(S.forList).length?`<section class="block"><h2>${rich(S.forTitle)}</h2><div class="card"><ul class="list">${lines(S.forList).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul></div></section>`:''}
   ${S.faqTitle&&String(S.faq||'').trim()?`<section class="block"><h2>${rich(S.faqTitle)}</h2><div class="s-faq">${String(S.faq).split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).map(v=>{const [q,...a]=v.split('\n');return `<details class="card"><summary>${rich(q)}</summary>${paras(a.join('\n'))}</details>`}).join('')}</div><a class="btn s-cta" href="#kaufen" data-scroll style="margin-top:18px">${esc(S.cta||'Ja, ich bin dabei')} · ${esc(euro(P))}</a></section>`:''}
   ${S.moreTitle||S.more?`<section class="block">${S.moreTitle?`<h2>${rich(S.moreTitle)}</h2>`:''}<div class="card prose">${paras(S.more)}</div></section>`:''}
   <section class="block">
@@ -766,7 +764,7 @@ function viewSales(note='',preview=null){
     </form>
   </section>
   ${legal()}`;
-  app.querySelectorAll('[data-scroll]').forEach(a=>a.onclick=e=>{e.preventDefault();$('kaufen').scrollIntoView({behavior:'smooth',block:'start'})});
+  app.querySelectorAll('[data-scroll]').forEach(a=>a.onclick=e=>{e.preventDefault();$('kaufen').scrollIntoView({behavior:'smooth',block:'center'})});
   if($('sPhoto')&&contact.photo) publicPhoto(contact.photo).then(u=>{if(u&&$('sPhoto')){$('sPhoto').src=u;$('sPhoto').hidden=false}});
   if(preview){$('pvBack').onclick=()=>viewSalesEditor(preview);app.querySelectorAll('form').forEach(f=>f.onsubmit=e=>e.preventDefault());window.scrollTo(0,0);return}
   let applied=null; // {code, final_cents, price_cents, label}
