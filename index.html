@@ -328,7 +328,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-14';
+const BUILD='2026-12-22-15';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -653,11 +653,11 @@ function viewNoAccess(){
 }
 
 function nightTile(x,today){
-  const c=liveOf(x.n).length, dr=dirty(x.n);
+  const dr=dirty(x.n);
   return `<a class="tile${x.n===today?' today':''}" href="#nacht-${x.n}">
     ${x.n===today?'<span class="flag">Heute</span>':''}${done.has(x.n)?`<span class="ok" title="Erledigt">${ICON.check}</span>`:''}
     <span class="ico">${nightIcon(x.n)}</span>
-    <span>${x.n?x.n+'. Nacht':'Einstimmung'}<small>${x.n?esc(x.month):'Vorbereitung'}${isAdmin?` · ${c}${dr?' · Entwurf':''}`:''}</small></span></a>`;
+    <span>${x.n?x.n+'. Nacht':'Einstimmung'}<small>${x.n?esc(x.month):'Vorbereitung'}${isAdmin&&dr?' · Entwurf':''}</small></span></a>`;
 }
 
 function greeting(){
