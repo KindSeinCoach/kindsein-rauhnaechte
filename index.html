@@ -111,6 +111,7 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-note.bg-deep{background:var(--deep);color:#fff}.b-note.bg-deep>span{color:var(--blush)}.b-note.bg-deep .prose,.b-note.bg-deep .prose a{color:#fff}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
+.card-text p{margin:0;line-height:1.35}.card-text p+p{margin-top:2px}
 .tiles-head{margin-bottom:18px}.tiles-head p{margin:0 0 6px;line-height:1.3}
 .hero.welcome{margin-top:22px}.welcome-text p{margin:0 0 10px;line-height:1.3}.welcome-text p:last-child{margin-bottom:0}.welcome-text p+p{margin-top:0}.welcome-text span[style*="font-size: 18px"],.welcome-text p>span{line-height:1.35}
 .hero.welcome .welcome-text p:nth-child(2){margin-bottom:18px}.hero.welcome h1{margin-top:0;font-size:clamp(30px,7.4vw,42px)}.hero.welcome .hero-edit+h1{margin-top:4px}
@@ -328,7 +329,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-15';
+const BUILD='2026-12-22-16';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -400,6 +401,9 @@ let sales={...SALES_DEFAULT};
 let priceCents=1900;
 const CONTACT_DEFAULT={title:'Hilfe & Kontakt',name:'',role:'',text:'Du hast eine Frage oder etwas klappt nicht? Schreib mir gern eine E-Mail.',email:'mail@kindsein.online',web:'',webLabel:'',photo:''};
 let contact={...CONTACT_DEFAULT};
+const CARD_DEFAULT={cardJournal:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Journal</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Alle Deine Einträge – auch als PDF</span></p>',
+  cardVision:'<p><span style="color: #454545; font-size: 19px;"><b>Dein Vision Board</b></span></p><p><span style="color: #7a6567; font-size: 14px;">Bilder und Wünsche für {Jahr}</span></p>'};
+const cardHtml=k=>fillTokens(renderRich(home[k]||CARD_DEFAULT[k])).replace(/\{Jahr\}/g,visionYear());
 const TILES_DEFAULT='<p><span style="color: #454545; font-size: 32px;">Deine Nächte</span></p><p><span style="color: #7a6567; font-size: 17px;">Tippe auf eine Kachel, um die Nacht zu öffnen</span></p>';
 const HOME_DEFAULT={title:'Willkommen',text:'',html:'<p><b><span style="color: #c49b98; font-size: 40px;">Willkommen</span></b></p><p><span style="color: #c49b98; font-size: 26px;">zu Deinen Rauhnächten, {liebe} {Vorname}</span></p><p><span style="color: #7a6567; font-size: 18px;">Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jeden Tag einen Moment für Dich.</span></p>'};
 let home={...HOME_DEFAULT};
@@ -411,7 +415,7 @@ async function loadSales(){
     const v=j?.[0]?.sales||{};
     sales={...SALES_DEFAULT};
     for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
-    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;if(typeof hm.tilesHtml==='string'&&hm.tilesHtml.trim()) home.tilesHtml=hm.tilesHtml;
+    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;for(const k of ['tilesHtml','cardJournal','cardVision']) if(typeof hm[k]==='string'&&hm[k].trim()) home[k]=hm[k];
     const ct=j?.[0]?.contact||{};contact={...CONTACT_DEFAULT};for(const k of Object.keys(CONTACT_DEFAULT)) if(typeof ct[k]==='string'&&(ct[k].trim()||k==='photo'||k==='name'||k==='role'||k==='web'||k==='webLabel'||k==='email')) contact[k]=ct[k];
     if(contact.photo&&!/^kontakt\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(contact.photo)) contact.photo='';
     const pc=Number(j?.[0]?.price_cents);if(Number.isInteger(pc)&&pc>=100)priceCents=pc;
@@ -675,9 +679,9 @@ function welcomeHtml(){
   return fillTokens(renderRich(src));
 }
 function editHome(key='html'){
-  const DEF=key==='html'?HOME_DEFAULT.html:TILES_DEFAULT;
+  const DEF=key==='html'?HOME_DEFAULT.html:key==='tilesHtml'?TILES_DEFAULT:CARD_DEFAULT[key];
   const d=$('dlg');d.classList.add('wide');
-  d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">${key==='html'?'Willkommensbereich':'Überschrift über den Kacheln'}</h2>
+  d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">${({html:'Willkommensbereich',tilesHtml:'Überschrift über den Kacheln',cardJournal:'Karte „Dein Journal“',cardVision:'Karte „Dein Vision Board“'})[key]}</h2>
     <div class="hint small" style="margin:0">Platzhalter: <b>{Vorname}</b> wird durch den Vornamen ersetzt, <b>{liebe}</b> durch „liebe“ oder „lieber“ (je nach gewählter Anrede, bei „Nur mit Vornamen“ fällt es weg). <b>{Liebe}</b> großgeschrieben, z. B. am Satzanfang.
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn line small" data-tok="{Vorname}">+ Vorname</button><button type="button" class="btn line small" data-tok="{liebe}">+ liebe/lieber</button><button type="button" class="btn line small" data-tok="{Liebe}">+ Liebe/Lieber</button></div></div>
     ${richEditor(home[key]||DEF,0)}
@@ -712,8 +716,10 @@ function viewHome(focus){
     <div class="tiles">${NIGHTS.map(x=>nightTile(x,t)).join('')}</div>
   </section>
   <section class="block mini">
-    <a class="card row" href="#journal"><span class="ico">${BICON.text}</span><div style="flex:1"><h3>Dein Journal</h3><div class="muted">Alle Deine Einträge – auch als PDF</div></div><span aria-hidden="true">→</span></a>
-    <a class="card row" href="#vision"><span class="ico">${BICON.note}</span><div style="flex:1"><h3>Dein Vision Board</h3><div class="muted">Bilder und Wünsche für ${visionYear()}</div></div><span aria-hidden="true">→</span></a>
+    ${isAdmin?`<button class="hero-edit" data-cedit="cardJournal">✎ Journal-Karte bearbeiten</button>`:''}
+    <a class="card row" href="#journal"><span class="ico">${BICON.text}</span><div class="prose card-text" style="flex:1">${cardHtml('cardJournal')}</div><span aria-hidden="true">→</span></a>
+    ${isAdmin?`<button class="hero-edit" data-cedit="cardVision" style="margin-top:14px">✎ Vision-Board-Karte bearbeiten</button>`:''}
+    <a class="card row" href="#vision"><span class="ico">${BICON.note}</span><div class="prose card-text" style="flex:1">${cardHtml('cardVision')}</div><span aria-hidden="true">→</span></a>
   </section>
   ${isAdmin?`<section class="block mini"><h2>Für Dich als Admin</h2><p>Nur Du siehst diesen Bereich</p>
     <a class="card row" href="#verkaufsseite"><span class="ico">${ICON.pdf}</span><div style="flex:1"><h3>Verkaufsseite bearbeiten</h3><div class="muted">Texte, Preis, Vorteile und Zusatzabschnitte</div></div><span aria-hidden="true">→</span></a>
@@ -723,6 +729,7 @@ function viewHome(focus){
   bindContact();
   if($('homeEdit')) $('homeEdit').onclick=()=>editHome();
   if($('tilesEdit')) $('tilesEdit').onclick=()=>editHome('tilesHtml');
+  document.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>editHome(b.dataset.cedit));
   if(focus) requestAnimationFrame(()=>$(focus)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
