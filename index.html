@@ -112,6 +112,14 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
 .card-text p{margin:0;line-height:1.35}.card-text p+p{margin-top:2px}
+.tile.tile-edit{font:inherit;cursor:pointer;border:2px dashed var(--rose)}
+.tile.tbg-paper{background:var(--paper)}.tile.tbg-blush{background:var(--blush)}.tile.tbg-rose{background:var(--rose)}.tile.tbg-rose .ico{background:#ffffff66}
+.tile.tbg-deep{background:var(--deep);color:#fff}.tile.tbg-deep small{color:var(--blush)}.tile.tbg-deep .ico{background:#ffffff1f;color:var(--blush)}
+.t-label small{font-size:.8em}
+.icon-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:6px}
+.icon-pick button{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--rose);display:grid;place-items:center;padding:0}
+.icon-pick button svg{width:28px;height:28px}.icon-pick button.on{border-color:var(--rose);background:#fff}
+.rte-color [data-col].on{box-shadow:0 0 0 3px var(--rose)}
 .tiles-head{margin-bottom:18px}.tiles-head p{margin:0 0 6px;line-height:1.3}
 .hero.welcome{margin-top:22px}.welcome-text p{margin:0 0 10px;line-height:1.3}.welcome-text p:last-child{margin-bottom:0}.welcome-text p+p{margin-top:0}.welcome-text span[style*="font-size: 18px"],.welcome-text p>span{line-height:1.35}
 .hero.welcome .welcome-text p:nth-child(2){margin-bottom:18px}.hero.welcome h1{margin-top:0;font-size:clamp(30px,7.4vw,42px)}.hero.welcome .hero-edit+h1{margin-top:4px}
@@ -330,7 +338,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-17';
+const BUILD='2026-12-22-18';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -376,6 +384,9 @@ const NIGHT_ICONS=[
  SV(`<circle cx="12" cy="13" r="6.5"/><circle cx="10" cy="11.5" r="1"/><circle cx="14" cy="15" r="1.4"/><circle cx="14.3" cy="10.6" r=".6"/>${SPARK(4,4.5,1.8)}${SPARK(20,4,1.5)}${SPARK(20.5,20,1.3)}`), // 12 Vollmond
 ];
 const nightIcon=n=>n?NIGHT_ICONS[n]:ICON.candle;
+const ICON_NAMES=['Kerze','Mondsichel','Stern','Spirale','Kristall','Sonne','Dreiknoten','Lebensbaum','Funkeln','Auge','Lotus','Unendlichkeit','Vollmond'];
+const TILE_BG=[['white','Weiß'],['paper','Zartrosa'],['blush','Rosé'],['rose','Altrosa'],['deep','Dunkel']];
+const tileCfg=n=>{const c=home.tiles?.[n];return c&&typeof c==='object'?c:{}};
 const SALES_DEFAULT={
   title:'Die 12 *Rauhnächte*\nmit KindSein',
   intro:'Zwölf heilige Nächte zwischen den Jahren. Jede Nacht steht für einen Monat Deines neuen Jahres. Diese App begleitet Dich durch jede einzelne davon.',
@@ -417,7 +428,7 @@ async function loadSales(){
     const v=j?.[0]?.sales||{};
     sales={...SALES_DEFAULT};
     for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
-    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;for(const k of ['tilesHtml','cardJournal','cardVision']) if(typeof hm[k]==='string'&&hm[k].trim()) home[k]=hm[k];
+    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;for(const k of ['tilesHtml','cardJournal','cardVision']) if(typeof hm[k]==='string'&&hm[k].trim()) home[k]=hm[k];if(hm.tiles&&typeof hm.tiles==='object') home.tiles=hm.tiles;
     const ct=j?.[0]?.contact||{};contact={...CONTACT_DEFAULT};for(const k of Object.keys(CONTACT_DEFAULT)) if(typeof ct[k]==='string'&&(ct[k].trim()||k==='photo'||k==='name'||k==='role'||k==='web'||k==='webLabel'||k==='email')) contact[k]=ct[k];
     if(contact.photo&&!/^kontakt\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(contact.photo)) contact.photo='';
     const pc=Number(j?.[0]?.price_cents);if(Number.isInteger(pc)&&pc>=100)priceCents=pc;
@@ -658,12 +669,46 @@ function viewNoAccess(){
   h.prepend(p);
 }
 
+function tileDefaults(n){return{label:n?n+'. Nacht':'Einstimmung',sub:n?NIGHTS[n].month:'Vorbereitung'}}
 function nightTile(x,today){
-  const dr=dirty(x.n);
-  return `<a class="tile${x.n===today?' today':''}" href="#nacht-${x.n}">
-    ${x.n===today?'<span class="flag">Heute</span>':''}${done.has(x.n)?`<span class="ok" title="Erledigt">${ICON.check}</span>`:''}
-    <span class="ico">${nightIcon(x.n)}</span>
-    <span>${x.n?x.n+'. Nacht':'Einstimmung'}<small>${x.n?esc(x.month):'Vorbereitung'}${isAdmin&&dr?' · Entwurf':''}</small></span></a>`;
+  const dr=dirty(x.n),c=tileCfg(x.n),d=tileDefaults(x.n);
+  const ic=Number.isInteger(c.icon)&&c.icon>=0&&c.icon<=12?nightIcon(c.icon):nightIcon(x.n);
+  const bg=TILE_BG.some(b=>b[0]===c.bg)&&c.bg!=='white'?' tbg-'+c.bg:'';
+  const st=[/^#[0-9a-f]{6}$/i.test(c.color||'')?'color:'+c.color:'',c.size>=12&&c.size<=30?'font-size:'+c.size+'px':''].filter(Boolean).join(';');
+  const tag=tilesEditing?'button type="button" data-tile="'+x.n+'"':'a href="#nacht-'+x.n+'"';
+  return `<${tag} class="tile${x.n===today?' today':''}${bg}${tilesEditing?' tile-edit':''}">
+    ${tilesEditing?'<span class="flag">✎</span>':x.n===today?'<span class="flag">Heute</span>':''}${!tilesEditing&&done.has(x.n)?`<span class="ok" title="Erledigt">${ICON.check}</span>`:''}
+    <span class="ico">${ic}</span>
+    <span class="t-label"${st?` style="${st}"`:''}>${esc(c.label||d.label)}<small>${esc(c.sub!=null&&c.sub!==undefined&&c.label!==undefined?c.sub:d.sub)}${isAdmin&&dr?' · Entwurf':''}</small></span></${tilesEditing?'button':'a'}>`;
+}
+let tilesEditing=false;
+function editTile(n){
+  const c=tileCfg(n),d=tileDefaults(n);const dlg=$('dlg');
+  const cur=Number.isInteger(c.icon)?c.icon:n;
+  dlg.innerHTML=`<form id="tlForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Kachel: ${esc(d.label)}</h2>
+    <label>Beschriftung<input id="tlLabel" maxlength="40" value="${esc(c.label??d.label)}"></label>
+    <label>Zeile darunter (optional)<input id="tlSub" maxlength="40" value="${esc(c.label!==undefined?(c.sub||''):d.sub)}"></label>
+    <div><span class="flabel">Symbol</span><div class="icon-pick">${ICON_NAMES.map((nm,i)=>`<button type="button" data-ic="${i}" title="${nm}" aria-label="${nm}" class="${i===cur?'on':''}">${nightIcon(i)}</button>`).join('')}</div></div>
+    <div class="row" style="gap:12px;flex-wrap:wrap">
+      <label style="flex:1;min-width:130px">Schriftgröße<select id="tlSize">${[12,13,14,15,16,17,18,19,20,22,24,26,28,30].map(p=>`<option value="${p}"${(c.size||16)===p?' selected':''}>${p}${p===16?' (Standard)':''}</option>`).join('')}</select></label>
+      <label style="flex:1;min-width:130px">Hintergrund<select id="tlBg">${TILE_BG.map(([v,t])=>`<option value="${v}"${(c.bg||'white')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+    <div><span class="flabel">Schriftfarbe</span><div class="rte-color" style="border:0;padding:4px 0">${TCOLORS.map(x=>`<button type="button" data-col="${x[0]}" title="${x[1]}" aria-label="${x[1]}" style="background:${x[0]}" class="${(c.color||'#454545').toLowerCase()===x[0].toLowerCase()?'on':''}"></button>`).join('')}<label class="rte-custom">Eigene <input type="color" id="tlCol" value="${esc(c.color||'#454545')}"></label></div></div>
+    <p class="msg" id="tlMsg"></p>
+    <button class="btn">Speichern</button><button type="button" class="btn line" id="tlReset">Zurücksetzen</button><button type="button" class="back" id="tlCancel" style="justify-content:center;margin:0">Abbrechen</button></form>`;
+  dlg.showModal();
+  let icon=cur,color=c.color||'#454545';
+  dlg.querySelector('.icon-pick').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;icon=+b.dataset.ic;dlg.querySelectorAll('[data-ic]').forEach(x=>x.classList.toggle('on',x===b))};
+  dlg.querySelector('.rte-color').onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;color=b.dataset.col;$('tlCol').value=color;dlg.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b))};
+  $('tlCol').oninput=e=>{color=e.target.value;dlg.querySelectorAll('[data-col]').forEach(x=>x.classList.remove('on'))};
+  $('tlCancel').onclick=()=>dlg.close();
+  const store=async v=>{const tiles={...(home.tiles||{})};if(v)tiles[n]=v;else delete tiles[n];const nh={...home,tiles};
+    await api('/rest/v1/rauhnacht_settings?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({home:nh,updated_at:new Date().toISOString()})});home=nh;dlg.close();render()};
+  const m=$('tlMsg');
+  $('tlReset').onclick=()=>store(null).catch(err=>{m.className='msg err';m.textContent=err.message});
+  $('tlForm').onsubmit=async e=>{e.preventDefault();
+    const label=$('tlLabel').value.trim().slice(0,40);if(!label){m.className='msg err';m.textContent='Bitte gib eine Beschriftung ein.';return}
+    const v={label,sub:$('tlSub').value.trim().slice(0,40),icon,size:+$('tlSize').value,bg:$('tlBg').value,color:/^#[0-9a-f]{6}$/i.test(color)&&color.toLowerCase()!=='#454545'?color.toLowerCase():''};
+    try{await store(v)}catch(err){m.className='msg err';m.textContent=err.message}};
 }
 
 function greeting(){
@@ -713,7 +758,7 @@ function viewHome(focus){
     <div class="prose welcome-text">${welcomeHtml()}</div>
   </section>
   <section class="block" id="naechte">
-    ${isAdmin?`<button class="hero-edit" id="tilesEdit">✎ Überschrift bearbeiten</button>`:''}
+    ${isAdmin?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="hero-edit" id="tilesEdit">✎ Überschrift bearbeiten</button><button class="hero-edit" id="tilesMode">${tilesEditing?'✓ Fertig mit Kacheln':'✎ Kacheln bearbeiten'}</button></div>${tilesEditing?'<p class="hint small" style="margin:0 0 12px">Tippe auf eine Kachel, um sie zu bearbeiten.</p>':''}`:''}
     <div class="prose tiles-head">${fillTokens(renderRich(home.tilesHtml||TILES_DEFAULT))}</div>
     <div class="tiles">${NIGHTS.map(x=>nightTile(x,t)).join('')}</div>
   </section>
@@ -731,6 +776,8 @@ function viewHome(focus){
   bindContact();
   if($('homeEdit')) $('homeEdit').onclick=()=>editHome();
   if($('tilesEdit')) $('tilesEdit').onclick=()=>editHome('tilesHtml');
+  if($('tilesMode')) $('tilesMode').onclick=()=>{tilesEditing=!tilesEditing;const y=scrollY;render();scrollTo(0,y)};
+  document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>editTile(+b.dataset.tile));
   document.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>editHome(b.dataset.cedit));
   if(focus) requestAnimationFrame(()=>$(focus)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
