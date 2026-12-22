@@ -378,186 +378,186 @@ Nichts muss erzwungen werden.
 ### Typ & Strategie
 
 **Manifestor**  
-Du bist ein Wegbereiter. Neues anzustoßen liegt Dir im Blut – heute darfst Du spüren, welcher Neubeginn in Dir wartet.  
-Und informiere die, die betroffen sind. So kann das Neue in Frieden kommen.  
+Du bist hier, um Neues anzustoßen – Türen zu öffnen, die vorher niemand gesehen hat. Heute darfst Du spüren, welcher Neubeginn schon leise in Dir wartet.  
+Damit Altes in Frieden gehen und Neues gut ankommen kann, erzähl den Menschen um Dich herum, was sich bei Dir verändern wird. So schenkst Du ihnen Sicherheit – und Dir selbst freie Bahn.  
 *Was möchtest Du im neuen Jahr in Bewegung bringen?*
 
 **Generator**  
-Du musst nicht wissen, was Neues kommt. Lass Dich vom Leben fragen und antworte mit Deinem Bauch.  
-Das Alte darf gehen, wenn Dein Bauch Nein sagt.  
-*Wozu sagt Dein Bauch heute ein klares Nein?*
+Du musst heute nicht wissen, was Neues kommen soll. Deine Kraft liegt darin, auf das zu antworten, was das Leben Dir anbietet.  
+Und auch beim Loslassen ist Dein Bauch Dein bester Begleiter: Wo er schon lange „Mm-mm“ sagt, darf etwas gehen. So entsteht Platz für das, was Dich wirklich erfüllt.  
+*Wozu sagt Dein Bauch schon lange ein leises Nein?*
 
 **Manifestierender Generator**  
-Neues zieht Dich magisch an – und das ist wunderbar. Heute darfst Du auch spüren, was Du dafür loslassen darfst.  
-Nicht jedes Projekt muss mit ins neue Jahr.  
+Neues zieht Dich magisch an – Ideen, Projekte, Möglichkeiten. Das ist Deine wunderbare Lebendigkeit.  
+Heute darfst Du auch liebevoll hinschauen, was Du dafür loslassen darfst. Nicht jedes angefangene Projekt muss mit ins neue Jahr. Manches darf einfach mit einem Dankeschön enden.  
 *Welches Projekt darfst Du mit Dankbarkeit beenden?*
 
 **Projektor**  
-Neues kommt zu Dir durch Einladungen. Achte darauf, welche Türen sich öffnen – und welche sich vielleicht schließen dürfen.  
-Du musst nicht jede Tür selbst aufdrücken.  
-*Welche Einladung möchtest Du im neuen Jahr annehmen?*
+Neues kommt zu Dir über Einladungen – über Menschen, die Dich sehen und Deine Gaben erkennen. Du musst keine Tür mit Gewalt aufdrücken.  
+Heute darfst Du spüren, welche Türen sich in diesem Jahr geschlossen haben und welche sich gerade öffnen. Beides ist richtig so.  
+*Welche Einladung würdest Du im neuen Jahr gern annehmen?*
 
 **Reflektor**  
-Du bist offen für alles – und darfst deshalb besonders bewusst wählen, was bleiben darf. Altes darf gehen, ganz in Deinem Tempo.  
-Lass Dich überraschen, was Neues kommt.  
-*Was darf langsam aus Deinem Leben gehen?*
+Du bist offen für so vieles – darum darfst Du besonders bewusst wählen, was in Deinem Leben bleiben darf und was gehen möchte.  
+Lass Dir dabei Zeit. Was nicht mehr zu Dir gehört, löst sich bei Dir oft ganz sanft, wenn Du Deinem Umfeld eine Veränderung schenkst.  
+*Welcher Ort oder welche Gewohnheit darf langsam aus Deinem Leben gehen?*
 
 ### Nicht-Selbst
 
 **Manifestor**  
-Wut zeigt Dir, wo Altes Dich festhält. Lass sie heute gehen – und mit ihr das, was Dich bremst.  
-Du darfst frei sein.  
-*Was hält Dich noch fest?*
+Wut zeigt Dir oft ganz genau, wo Dich Altes noch festhält: alte Erwartungen, alte Rollen, alte Regeln, die nicht Deine sind.  
+Heute darfst Du sie anschauen und Dich fragen, ob Du sie noch tragen möchtest. Was Dich bremst, darf gehen – und mit ihm ein Stück Deiner Wut.  
+*Welche alte Regel möchtest Du nicht mehr befolgen?*
 
 **Generator**  
-Frustration zeigt Dir, welche Dinge ausgedient haben. Heute darfst Du sie verabschieden.  
-Platz für Neues entsteht.  
-*Was frustriert Dich schon lange?*
+Frustration ist ein ehrlicher Wegweiser: Sie zeigt Dir, welche Dinge in Deinem Leben ausgedient haben. Vielleicht eine Aufgabe, eine Gewohnheit oder ein Ja, das längst ein Nein sein möchte.  
+Heute darfst Du sie verabschieden. Mit jedem Loslassen kehrt ein Stück Lebensfreude zu Dir zurück.  
+*Was frustriert Dich schon lange – und darf jetzt gehen?*
 
 **Manifestierender Generator**  
-Frustration und Wut zeigen Dir, wo Altes Dich ausbremst. Lass es heute gehen.  
-Dein Tempo darf Dein Tempo sein.  
-*Was bremst Dich aus?*
+Frustration und Wut melden sich, wenn Altes Dich ausbremst und Du nicht so schnell vorankommst, wie Du möchtest.  
+Heute darfst Du anschauen, was Dich zurückhält – und es mutig loslassen. Und wenn Du dabei einen Schritt zurückgehen musst, ist das kein Rückschritt, sondern Klarheit.  
+*Was bremst Dich gerade am meisten aus?*
 
 **Projektor**  
-Bitterkeit hält am Alten fest. Heute darfst Du sie loslassen und Dich für neue Einladungen öffnen.  
-Das Leben hält Gutes für Dich bereit.  
+Bitterkeit hält uns oft an alten Verletzungen fest – an Momenten, in denen wir übersehen oder nicht eingeladen wurden.  
+Heute darfst Du diese Erinnerungen sanft in Deine Hände nehmen und gehen lassen. So wird Dein Herz frei für neue Begegnungen, in denen Du wirklich gesehen wirst.  
 *Welche alte Verletzung darf heute heilen?*
 
 **Reflektor**  
-Enttäuschung über das Alte darf gehen. Du bist frei für Neues.  
-Das Leben überrascht Dich gern.  
-*Was hat Dich enttäuscht und darf jetzt gehen?*
+Enttäuschungen aus dem alten Jahr dürfen heute gehen. Sie haben Dir gezeigt, wo Menschen oder Orte nicht zu Dir gepasst haben – und das ist wertvolles Wissen.  
+Mach Platz, damit das Leben Dich wieder überraschen kann.  
+*Welche Enttäuschung darf heute gehen?*
 
 ### Innere Autorität
 
 **Emotionale Autorität**  
-Lass Dir Zeit beim Loslassen. Was sich nach einigen Tagen noch richtig anfühlt, darf gehen.  
-Deine Klarheit kommt mit der Zeit.  
-*Was möchtest Du noch einmal überschlafen?*
+Loslassen braucht bei Dir Zeit. Was Dir heute noch schwerfällt, kann sich in ein paar Tagen ganz leicht anfühlen – oder umgekehrt.  
+Schreib Dir heute auf, was gehen möchte, und lies es in einigen Tagen noch einmal. Was dann immer noch gehen will, darfst Du ruhigen Herzens loslassen.  
+*Was möchtest Du noch ein paar Nächte überschlafen?*
 
 **Sakrale Autorität**  
-Frag Deinen Bauch bei allem, was Du loslassen möchtest: Ja oder Nein?  
-Er antwortet klar und ehrlich.  
-*Was sagt Dein Bauch zum Loslassen?*
+Geh heute in Gedanken durch Dein Leben und frag Deinen Bauch bei allem: „Darf das bleiben?“  
+Ein warmes „Mmh-hmm“ heißt: Ja, das gehört zu Dir. Ein „Mm-mm“ heißt: Es darf gehen. Dein Bauch kennt die Antwort schon – Du musst sie nur hören.  
+*Was sagt Dein Bauch, wenn Du an Loslassen denkst?*
 
 **Milz-Autorität**  
-Deine Intuition weiß sofort, was nicht mehr zu Dir gehört. Vertraue diesem leisen Wissen.  
-Altes darf gehen.  
-*Was sagt Dir Deine Intuition heute?*
+Deine Intuition weiß sofort, was Dir nicht mehr guttut – oft schon lange, bevor Dein Kopf es versteht.  
+Vielleicht hat sie Dir in diesem Jahr mehrmals leise zugeflüstert. Heute darfst Du ihr endlich zuhören und vertrauen.  
+*Was hat Dir Deine Intuition in diesem Jahr schon zugeflüstert?*
 
 **Ego-Autorität**  
-Was willst Du loslassen? Was willst Du einladen? Dein Herz weiß es.  
-Versprich Dir selbst, gut für Dich zu sorgen.  
-*Was willst Du im neuen Jahr für Dich tun?*
+Was willst Du wirklich loslassen? Und was willst Du in Dein Leben einladen? Dein Herz weiß es ganz genau.  
+Du darfst Dir heute selbst ein Versprechen geben: Ich nehme mir im neuen Jahr Raum für das, was ich wirklich will.  
+*Was willst Du im neuen Jahr in Dein Leben einladen?*
 
 **Selbst-projizierte Autorität**  
-Sprich laut aus, was gehen darf und was kommen soll. Hör, ob es sich nach Dir anfühlt.  
-Deine Richtung zeigt sich im Sprechen.  
-*Was soll kommen?*
+Sprich heute laut aus, was gehen darf und was kommen soll – vielleicht beim Spazierengehen, vielleicht im Gespräch mit einem lieben Menschen.  
+Hör Dir dabei genau zu: Klingen Deine Worte nach Dir? Fühlt sich die Richtung richtig an? Dann bist Du auf Deinem Weg.  
+*Was soll im neuen Jahr zu Dir kommen?*
 
 **Mentale Autorität / Umfeld**  
-Sprich mit jemandem über das, was Du loslassen möchtest. Im Gespräch wird Dir klar, was wirklich gehen darf.  
-Auch Dein Umfeld darf sich verändern.  
+Sprich mit einem vertrauten Menschen über das, was Du loslassen möchtest. Nicht, um Rat zu bekommen – sondern um Dich selbst zu hören.  
+Und spür auch nach, ob sich Dein Umfeld verändern möchte. Für Dich ist der richtige Ort ein wichtiger Teil jedes Neubeginns.  
 *Was soll sich in Deinem Umfeld verändern?*
 
 **Lunare Autorität**  
-Altes geht bei Dir in Zyklen. Vertraue dem Rhythmus – wie der Mond, der abnimmt, um wieder zuzunehmen.  
-Alles hat seine Zeit.  
-*Was nimmt in Deinem Leben gerade ab?*
+Altes geht bei Dir in Zyklen – so wie der Mond abnimmt, um dann wieder zu wachsen.  
+Heute darfst Du beginnen, Altes loszulassen, ohne dass es sofort vollendet sein muss. Vertraue dem Rhythmus. Alles hat seine Zeit.  
+*Was nimmt in Deinem Leben gerade ab, um Platz für Neues zu machen?*
 
 ## 5. Nacht – Selbstliebe & Freundschaft
 
 ### Typ & Strategie
 
 **Manifestor**  
-Selbstliebe heißt für Dich, Deine Unabhängigkeit zu ehren. Du darfst Dein eigenes Ding machen.  
-Echte Freunde lassen Dich frei – und Du informierst sie gern über Deine Wege.  
-*Welche Freundschaft schenkt Dir Freiheit?*
+Selbstliebe heißt für Dich, Deine Unabhängigkeit zu ehren. Du darfst Dein eigenes Ding machen, Deine eigenen Wege gehen – und musst Dich dafür nicht entschuldigen.  
+Echte Freundschaften lassen Dich frei. Und wenn Du Deine Freunde wissen lässt, was Du vorhast, fühlen sie sich mitgenommen und Du bleibst verbunden.  
+*Welche Freundschaft schenkt Dir Freiheit und Nähe zugleich?*
 
 **Generator**  
-Selbstliebe heißt für Dich, das zu tun, was Dich erfüllt – und Nein zu sagen, wo Dein Bauch Nein sagt.  
-Freunde, die Dich in Deiner Freude sehen, sind Gold wert.  
+Selbstliebe heißt für Dich, das zu tun, was Dich erfüllt – und liebevoll Nein zu sagen, wo Dein Bauch Nein sagt. Das ist keine Härte, sondern Fürsorge für Deine kostbare Energie.  
+Freundinnen und Freunde, die Dich in Deiner Freude sehen, sind Gold wert.  
 *Mit wem fühlst Du Dich ganz lebendig?*
 
 **Manifestierender Generator**  
-Selbstliebe heißt für Dich, Dich nicht zu verbiegen. Du darfst schnell und vielseitig sein.  
-Freunde, die Dein Tempo lieben, tun Dir gut.  
+Selbstliebe heißt für Dich, Dich nicht zu verbiegen. Du darfst schnell sein, vielseitig, sprunghaft – genau so bist Du richtig.  
+Menschen, die Dein Tempo lieben und Dich nicht bremsen wollen, tun Dir gut. Und Du darfst ihnen erzählen, was in Dir vorgeht, damit sie Dich verstehen.  
 *Wer liebt Dich genau so, wie Du bist?*
 
 **Projektor**  
-Selbstliebe heißt für Dich: ausruhen dürfen, ohne schlechtes Gewissen. Deine Energie ist anders – und wertvoll.  
-Freunde, die Dich erkennen, sind ein Geschenk.  
+Selbstliebe heißt für Dich: ausruhen dürfen, ohne schlechtes Gewissen. Deine Energie funktioniert anders als die der meisten – und sie ist wertvoll.  
+Freundschaften, in denen Du wirklich erkannt wirst, nähren Dich tief. Gönn Dir heute Zeit mit einem Menschen, der Dich sieht.  
 *Von wem fühlst Du Dich wirklich gesehen?*
 
 **Reflektor**  
-Selbstliebe heißt für Dich, die richtigen Menschen und Orte zu wählen. Sie sind Dein Spiegel.  
-Freunde, die Dich so nehmen, wie Du gerade bist, tun Dir gut.  
+Selbstliebe heißt für Dich, Dein Umfeld liebevoll zu wählen. Die Menschen um Dich herum sind Dein Spiegel – darum darfst Du wählerisch sein.  
+Freundschaften, in denen Du Dich leicht und frei fühlst, sind ein Geschenk für Dich.  
 *Welche Freundschaft schenkt Dir Leichtigkeit?*
 
 ### Nicht-Selbst
 
 **Manifestor**  
-Wut kann entstehen, wenn Du Dich in Beziehungen eingeengt fühlst. Selbstliebe heißt, Dir Freiraum zu gönnen.  
-Und anderen zu sagen, was Du brauchst.  
-*Wo brauchst Du mehr Freiraum?*
+Wut kann in Beziehungen auftauchen, wenn Du Dich eingeengt oder kontrolliert fühlst.  
+Selbstliebe heißt, Dir den Freiraum zu gönnen, den Du brauchst – und anderen offen zu sagen, was Du Dir wünschst. So bleibt Eure Verbindung ehrlich und frei.  
+*Wo brauchst Du in Deinen Beziehungen mehr Freiraum?*
 
 **Generator**  
-Frustration in Beziehungen zeigt Dir, wo Du zu viel gibst, ohne dass Dein Bauch Ja gesagt hat.  
-Liebe Dich genug, um Nein zu sagen.  
-*Wo darfst Du heute Nein sagen?*
+Frustration in Freundschaften zeigt Dir oft, wo Du mehr gibst, als Dein Bauch eigentlich möchte.  
+Liebe Dich genug, um Nein zu sagen. Echte Freunde verstehen das – und freuen sich umso mehr über Dein ehrliches Ja.  
+*Wo darfst Du heute ein liebevolles Nein sagen?*
 
 **Manifestierender Generator**  
-Frustration und Wut in Freundschaften zeigen Dir, wo Du Dich nicht verstanden fühlst.  
-Liebe Dich selbst – auch mit all Deiner Ungeduld.  
+Frustration und Wut in Beziehungen zeigen Dir, wo Du Dich nicht verstanden fühlst – vielleicht, weil andere Dein Tempo nicht mitgehen können.  
+Liebe Dich auch mit all Deiner Ungeduld. Und erzähl den Menschen, die Dir nahe sind, was in Dir vorgeht.  
 *Was wünschst Du Dir von Deinen Freunden?*
 
 **Projektor**  
-Bitterkeit in Freundschaften entsteht, wenn Du Dich unsichtbar fühlst. Liebe Dich selbst so, wie Du Dich von anderen geliebt wissen möchtest.  
-Du verdienst Wertschätzung.  
+Bitterkeit in Freundschaften entsteht, wenn Du Dich unsichtbar fühlst, obwohl Du so viel gibst.  
+Heute darfst Du Dich selbst so lieben, wie Du Dich von anderen geliebt wissen möchtest. Schreib Dir auf, was Du an Dir schätzt – Du verdienst diese Wertschätzung.  
 *Wie kannst Du Dich heute selbst wertschätzen?*
 
 **Reflektor**  
-Enttäuschung in Freundschaften zeigt Dir, wo das Umfeld nicht zu Dir passt.  
-Liebe Dich genug, um weiterzuziehen.  
-*Welche Freundschaft schenkt Dir Freude?*
+Enttäuschung in Freundschaften zeigt Dir, wo das Umfeld nicht zu Dir passt – und das ist kein Versagen, sondern eine Information.  
+Liebe Dich genug, um Dich dorthin zu bewegen, wo Du Dich wohlfühlst.  
+*Bei welchen Menschen fühlst Du Dich ganz wohl?*
 
 ### Innere Autorität
 
 **Emotionale Autorität**  
 Selbstliebe heißt für Dich auch, Deinen Gefühlen Raum zu geben, ohne Dich von ihnen treiben zu lassen.  
-Gib Dir Zeit.  
+Wenn Du in einem Tief bist, darfst Du Dich halten wie eine gute Freundin: geduldig, sanft und ohne Eile. Auch diese Welle geht vorüber.  
 *Wie kannst Du Dich in Deinem Gefühlstief liebevoll halten?*
 
 **Sakrale Autorität**  
-Selbstliebe heißt für Dich, auf Deinen Bauch zu hören. Er weiß, was Dir guttut.  
-Folge ihm heute bewusst.  
-*Was tut Dir heute gut?*
+Selbstliebe heißt für Dich, auf Deinen Bauch zu hören. Er weiß ganz genau, was Dir guttut – und welche Verabredung, welcher Mensch, welche Aufgabe nicht.  
+Folge heute bewusst seinen Antworten.  
+*Wobei sagt Dein Bauch heute ein klares Ja?*
 
 **Milz-Autorität**  
-Selbstliebe heißt für Dich, Deiner Intuition zu vertrauen – auch in Freundschaften.  
-Sie zeigt Dir, wer Dir guttut.  
-*Wer tut Dir gut?*
+Selbstliebe heißt für Dich, Deiner Intuition zu vertrauen – auch in Freundschaften. Sie spürt sofort, wer Dir guttut und wo Du vorsichtig sein darfst.  
+Dieses leise Wissen ist ein Geschenk. Nimm es ernst.  
+*Bei wem fühlst Du Dich sofort sicher und wohl?*
 
 **Ego-Autorität**  
-Selbstliebe heißt für Dich, Dir selbst wichtig zu sein. Du darfst Dich an erste Stelle setzen.  
-Das ist kein Egoismus, sondern Selbstfürsorge.  
-*Wie setzt Du Dich heute an erste Stelle?*
+Selbstliebe heißt für Dich, Dir selbst wichtig zu sein. Du darfst Dich an die erste Stelle setzen – das ist kein Egoismus, sondern gesunde Selbstfürsorge.  
+Und Freundschaften, in denen Geben und Nehmen im Gleichgewicht sind, stärken Dein Herz.  
+*Wie setzt Du Dich heute an die erste Stelle?*
 
 **Selbst-projizierte Autorität**  
-Selbstliebe heißt für Dich, Deiner eigenen Richtung treu zu bleiben. Sprich mit Freunden darüber.  
-Hör Dir selbst zu.  
-*Wohin möchtest Du gehen?*
+Selbstliebe heißt für Dich, Deiner eigenen Richtung treu zu bleiben – auch wenn andere andere Wege gehen.  
+Sprich mit einer guten Freundin oder einem guten Freund über das, was Dich ausmacht, und hör Dir selbst zu.  
+*Was liebst Du an Dir?*
 
 **Mentale Autorität / Umfeld**  
-Selbstliebe heißt für Dich, Dich mit Menschen zu umgeben, die Dir zuhören.  
-Wähle Dein Umfeld liebevoll.  
-*Mit wem fühlst Du Dich klar und gut?*
+Selbstliebe heißt für Dich, Dich mit Menschen zu umgeben, die Dir zuhören, ohne Dich zu bewerten.  
+Wähle Dein Umfeld liebevoll – es ist für Dich wie ein Resonanzraum, in dem Du Dich selbst erkennst.  
+*Mit wem fühlst Du Dich klar und gut aufgehoben?*
 
 **Lunare Autorität**  
-Selbstliebe heißt für Dich, Dir Zeit zu geben. Du darfst langsam sein.  
-Wie der Mond darfst Du Dich immer wieder neu zeigen.  
-*Wie zeigst Du Dich heute?*
+Selbstliebe heißt für Dich, Dir Zeit zu geben. Du musst nicht immer gleich sein – wie der Mond darfst Du Dich in jeder Phase anders zeigen.  
+Freunde, die Dich in all Deinen Phasen annehmen, sind ein Schatz.  
+*Wie möchtest Du Dich heute zeigen?*
 
 ## 6. Nacht – Vergebung
 
