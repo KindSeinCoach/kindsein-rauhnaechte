@@ -14,6 +14,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 - Persönliches Vision Board für jede Käuferin (eigene Bilder und Wünsche, nur für sie sichtbar, als Handy-Hintergrund speicherbar)
 - Persönliches Journal unter jeder Nacht (automatisch gespeichert, nur für die Käuferin sichtbar), Übersicht als PDF speicher- und druckbar
 - Gutscheincodes (Prozent oder Euro, Anzahl, Ablaufdatum) in der App verwalten; bei 100 % Freischaltung ohne Zahlung
+- Begrüßung und Text der Startseite von Admins änderbar; jede Kachel mit eigenem magischen Symbol
 - Persönliche Begrüßung mit Vornamen (wird beim Kauf abgefragt, unter Hilfe änderbar)
 - Bearbeiten nur für Admins der Akademie (Passwort und Bestätigungscode)
 
@@ -26,7 +27,7 @@ Live: https://rauhnaechte.kindsein.online (Netlify-Seite `kindsein-rauhnaechte`;
 | Server-Funktion (`supabase/functions/rauhnacht`) | Supabase Edge Function `rauhnacht` |
 | Zeitsteuerung | `pg_cron`-Jobs `rauhnacht-push-morgens` (07:00 UTC) und `rauhnacht-push-abends` (19:00 UTC) |
 
-`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Danach der Reihe nach `migration-002-verkaufsseite.sql`, `migration-003-preis.sql`, `migration-004-baukasten.sql`, `migration-005-kopf.sql`, `migration-006-visionboard.sql`, `migration-007-gutscheine.sql` und `migration-008-journal.sql` ausführen. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
+`supabase/migration.sql` legt Tabellen, Zugriffsregeln und den Speicher an. Danach der Reihe nach `migration-002-verkaufsseite.sql`, `migration-003-preis.sql`, `migration-004-baukasten.sql`, `migration-005-kopf.sql`, `migration-006-visionboard.sql`, `migration-007-gutscheine.sql`, `migration-008-journal.sql` und `migration-009-startseite.sql` ausführen. Die Datei lässt sich erneut ausführen, ohne Daten zu verlieren.
 
 ### Einstellungen der Server-Funktion (Supabase-Secrets)
 
