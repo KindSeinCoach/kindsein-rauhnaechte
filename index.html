@@ -352,7 +352,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-21';
+const BUILD='2026-12-22-22';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -1514,7 +1514,7 @@ function drawToolbar(n){
   if(!editMode){
     t.innerHTML=`<div class="row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><div class="eyebrow" style="font-size:12px">Nur für Dich</div><b>${d?'Es gibt nicht veröffentlichte Änderungen':'Du siehst die Online-Version'}</b></div>
       <button class="btn small" id="editBtn">Seite bearbeiten</button></div>`;
-    $('editBtn').onclick=()=>{editMode='edit';viewNight(n)};
+    $('editBtn').onclick=async()=>{const b=$('editBtn');b.disabled=true;b.textContent='Lädt den aktuellen Stand …';try{await loadPages()}catch{}editMode='edit';viewNight(n)};
     return;
   }
   t.innerHTML=`<div class="tb-row">
