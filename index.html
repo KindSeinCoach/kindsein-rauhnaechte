@@ -103,7 +103,12 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-media video{max-height:70vh;aspect-ratio:auto}
 .b-audio,.b-pdf{display:grid;gap:14px}.b-audio audio{width:100%}
 .b-note{display:flex;gap:14px;background:var(--paper);border-radius:20px;padding:18px;color:var(--deep)}
-.b-note>span{flex:none;width:22px;color:var(--rose)}
+.b-note>span{flex:none;width:24px;color:var(--rose)}.b-note>span svg{width:24px;height:24px}
+.b-note-t{font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:2px 0 8px}
+.b-note.bg-blush{background:var(--blush)}.b-note.bg-blush>span{color:var(--deep)}
+.b-note.bg-rose{background:var(--rose)}.b-note.bg-rose>span{color:#fff}
+.b-note.bg-white{background:#fff;border:1.5px solid var(--blush)}
+.b-note.bg-deep{background:var(--deep);color:#fff}.b-note.bg-deep>span{color:var(--blush)}.b-note.bg-deep .prose,.b-note.bg-deep .prose a{color:#fff}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
 .hero-edit{display:inline-flex;align-items:center;margin-bottom:14px;border:1.5px dashed var(--rose);background:#fff;color:var(--deep);border-radius:18px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px}
@@ -288,7 +293,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-5';
+const BUILD='2026-12-22-6';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -761,7 +766,7 @@ const BLOCKS={
  audio:{label:'Audio',fields:[['title','Titel (optional)','text'],['path','Audiodatei (MP3, M4A, WAV, bis 50 MB)','file','audio']]},
  pdf:{label:'PDF / Download',fields:[['title','Titel','text'],['path','Datei (PDF oder andere, bis 50 MB)','file','any'],['label','Text auf dem Knopf','text']]},
  button:{label:'Button',fields:[['label','Text auf dem Button','text'],['url','Link','url','Eine Webadresse mit https:// oder z. B. #nacht-3 für eine andere Nacht.']]},
- note:{label:'Hinweis-Box',fields:[['html','Hinweis','rich']]},
+ note:{label:'Hinweis-Box',fields:[['title','Name / Überschrift der Box (optional)','text','z. B. Ritual, Tipp, Impuls, Affirmation, Journal-Frage'],['icon','Symbol','select',[['star','Stern'],['spark','Funkeln'],['moon','Mond'],['candle','Kerze'],['heart','Herz'],['lotus','Lotus'],['sun','Sonne'],['eye','Auge'],['tree','Lebensbaum'],['crystal','Kristall'],['none','Kein Symbol']]],['bg','Farbe der Box','select',[['paper','Zartrosa'],['blush','Rosé'],['rose','Altrosa'],['white','Weiß mit Rahmen'],['deep','Dunkel']]],['html','Inhalt','rich']]},
  divider:{label:'Trennlinie',fields:[]},
  spacer:{label:'Abstand',fields:[['size','Größe','select',[['s','Klein'],['m','Mittel'],['l','Groß']]]]},
 };
@@ -782,6 +787,10 @@ async function signAll(blocks){
 }
 const fileUrl=p=>urlCache[p]?.url||'';
 
+function noteIcon(k){
+  const HEART=SV('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>');
+  return ({star:BICON.note,spark:NIGHT_ICONS[8],moon:NIGHT_ICONS[1],candle:ICON.candle,heart:HEART,lotus:NIGHT_ICONS[10],sun:NIGHT_ICONS[5],eye:NIGHT_ICONS[9],tree:NIGHT_ICONS[7],crystal:NIGHT_ICONS[4],none:''})[k||'star']??BICON.note;
+}
 function blockHtml(b){
   const u=b.path?fileUrl(b.path):'';
   const missing='<p class="msg err">Datei gerade nicht erreichbar. Bitte lade die Seite neu.</p>';
@@ -799,7 +808,8 @@ function blockHtml(b){
     case 'audio': return u?`<div class="card b-audio"><div class="row" style="align-items:center"><span class="ico">${BICON.audio}</span><h3 class="b-t" style="margin:0">${esc(b.title||'Audio')}</h3></div><audio controls preload="metadata" src="${esc(u)}"></audio></div>`:missing;
     case 'pdf': return u?`<div class="card b-pdf"><div class="row" style="align-items:center"><span class="ico">${ICON.pdf}</span><div style="flex:1"><div class="eyebrow" style="font-size:12px">Download</div><h3 class="b-t" style="margin:0">${esc(b.title||b.name||'Datei')}</h3></div></div><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(b.label||'PDF öffnen')}</a></div>`:missing;
     case 'button': return okUrl(b.url)?`<a class="btn" href="${esc(b.url)}"${b.url.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(b.label||'Weiter')}</a>`:'';
-    case 'note': return `<div class="b-note"><span aria-hidden="true">${BICON.note}</span><div class="prose">${b.html!=null?renderRich(b.html):prose(b.text)}</div></div>`;
+    case 'note': {const ic=noteIcon(b.icon),bg=/^(paper|blush|rose|white|deep)$/.test(b.bg||'')?b.bg:'paper';
+      return `<div class="b-note bg-${bg}">${ic?`<span aria-hidden="true">${ic}</span>`:''}<div style="flex:1;min-width:0">${b.title?`<div class="b-note-t">${esc(b.title)}</div>`:''}<div class="prose">${b.html!=null?renderRich(b.html):prose(b.text)}</div></div></div>`}
     case 'divider': return '<hr class="b-hr">';
     case 'spacer': return `<div style="height:${{s:16,m:36,l:64}[b.size]||36}px"></div>`;
   }
@@ -1198,7 +1208,7 @@ async function drawBlocks(n){
   if(editMode==='edit'){
     const plus=i=>`<div class="plus-row"><button class="plus" data-add="${i}" aria-label="Baustein hier einfügen">+</button></div>`;
     el.innerHTML=plus(0)+blocks.map((b,i)=>`
-      <div class="eblock"><div class="ebar"><span class="etype">${BICON[b.type]||''} ${esc(BLOCKS[b.type]?.label||b.type)}</span><span style="flex:1"></span>
+      <div class="eblock"><div class="ebar"><span class="etype">${BICON[b.type]||''} ${esc(BLOCKS[b.type]?.label||b.type)}${b.type==='note'&&b.title?' · '+esc(b.title):''}</span><span style="flex:1"></span>
         <button data-up="${i}" ${i?'':'disabled'} aria-label="Nach oben">↑</button><button data-down="${i}" ${i<blocks.length-1?'':'disabled'} aria-label="Nach unten">↓</button>
         ${BLOCKS[b.type]?.fields.length?`<button data-edit="${i}" aria-label="Bearbeiten">✎</button>`:''}<button data-del="${i}" aria-label="Löschen">✕</button></div>
         <div class="ebody">${blockHtml(b)||'<p class="muted small">Noch leer – tippe auf ✎</p>'}</div></div>${plus(i+1)}`).join('')
@@ -1245,7 +1255,7 @@ function pickBlock(n,at){
   d.querySelector('.palette').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
     if(!BLOCKS[k].fields.length){d.close();draftOf(n).splice(at,0,{type:k});saveDraft(n);drawBlocks(n);return}
-    editBlock(n,at,{type:k,...(k==='spacer'?{size:'m'}:{}),...(k==='pdf'?{label:'PDF öffnen'}:{})},true);
+    editBlock(n,at,{type:k,...(k==='spacer'?{size:'m'}:{}),...(k==='note'?{icon:'star',bg:'paper'}:{}),...(k==='pdf'?{label:'PDF öffnen'}:{})},true);
   };
 }
 
