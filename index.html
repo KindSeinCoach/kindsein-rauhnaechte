@@ -69,7 +69,7 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 /* Kacheln */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 16px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 26px -24px #8a5f63;text-align:center;text-decoration:none;color:var(--ink);font-weight:500;font-size:16px;line-height:1.2;min-height:150px;justify-content:flex-start}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 16px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 26px -24px #8a5f63;text-align:center;text-decoration:none;color:var(--ink);font-weight:500;font-size:16px;line-height:1.2;aspect-ratio:1/1;justify-content:center;overflow:hidden}
 .tile .ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(160deg,var(--paper),#efdedb)}
 .tile small{display:block;font-size:13px;color:var(--soft);font-weight:500;margin-top:2px}
 .tile.today{border:2px solid var(--rose)}
@@ -128,7 +128,8 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .tile.tile-edit{font:inherit;cursor:pointer;border:2px dashed var(--rose)}
 .tile.tbg-paper{background:var(--paper)}.tile.tbg-blush{background:var(--blush)}.tile.tbg-rose{background:var(--rose)}.tile.tbg-rose .ico{background:#ffffff66}
 .tile.tbg-deep{background:var(--deep);color:#fff}.tile.tbg-deep small{color:var(--blush)}.tile.tbg-deep .ico{background:#ffffff1f;color:var(--blush)}
-.t-label small{font-size:.8em}
+.t-label{font-size:var(--fs,16px);line-height:1.15}.t-label small{font-size:.8em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:520px){.tiles{gap:10px}.tile{padding:8px 6px;gap:6px;border-radius:22px}.tile .ico{width:42px;height:42px;border-radius:14px;flex:none}.tile .ico svg{width:24px!important;height:24px!important}.t-label{font-size:calc(var(--fs,16px)*.84)}.t-label small{font-size:11px;margin-top:2px}.tile .flag{top:5px;right:5px;font-size:9px;padding:1px 6px}.tile .ok{top:5px;left:5px;width:20px;height:20px}}
 .icon-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:6px}
 .icon-pick button{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--rose);display:grid;place-items:center;padding:0}
 .icon-pick button svg{width:28px;height:28px}.icon-pick button.on{border-color:var(--rose);background:#fff}
@@ -368,7 +369,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-27';
+const BUILD='2026-12-22-28';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -845,7 +846,7 @@ function nightTile(x,today){
   const dr=dirty(x.n),c=tileCfg(x.n),d=tileDefaults(x.n);
   const ic=Number.isInteger(c.icon)&&c.icon>=0&&c.icon<=13?nightIcon(c.icon):nightIcon(x.n);
   const bg=TILE_BG.some(b=>b[0]===c.bg)&&c.bg!=='white'?' tbg-'+c.bg:'';
-  const st=[/^#[0-9a-f]{6}$/i.test(c.color||'')?'color:'+c.color:'',c.size>=12&&c.size<=30?'font-size:'+c.size+'px':''].filter(Boolean).join(';');
+  const st=[/^#[0-9a-f]{6}$/i.test(c.color||'')?'color:'+c.color:'',c.size>=12&&c.size<=30?'--fs:'+c.size+'px':''].filter(Boolean).join(';');
   const tag=tilesEditing?'button type="button" data-tile="'+x.n+'"':'a href="#nacht-'+x.n+'"';
   return `<${tag} class="tile${x.n===today?' today':''}${bg}${tilesEditing?' tile-edit':''}">
     ${tilesEditing?'<span class="flag">✎</span>':x.n===today?'<span class="flag">Heute</span>':''}${!tilesEditing&&done.has(x.n)?`<span class="ok" title="Erledigt">${ICON.check}</span>`:''}
