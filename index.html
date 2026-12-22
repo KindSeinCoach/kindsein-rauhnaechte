@@ -363,7 +363,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-23';
+const BUILD='2026-12-22-24';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -523,8 +523,6 @@ const SALES_DEFAULT={
   forList:'Dir eine bewusste Auszeit vom Trubel der Feiertage wünschst\ndie Rauhnächte zum ersten Mal erleben möchtest – oder sie schon lange liebst\nDein neues Jahr mit Klarheit, Vertrauen und offenem Herzen beginnen möchtest\nDir jeden Tag nur ein paar Minuten nehmen kannst und trotzdem tief eintauchen möchtest',
   aboutTitle:'Über mich',
   about:'',
-  voicesTitle:'Das sagen Teilnehmerinnen',
-  voices:'',
   label:'Deine Begleitung durch die Rauhnächte',
   priceNote:'einmalig, inkl. MwSt.',
   benefits:'*Jeden Tag eine liebevolle Begleitung:* Impulse, Rituale und Journalfragen für jede Nacht\n*Meditationen, Videos & Yoga* zum Mitmachen – ganz in Deinem Tempo\n*Dein persönliches Journal* unter jeder Nacht – am Ende als PDF zum Aufbewahren\n*Dein digitales Vision Board* für Deine Wünsche und Träume\n*Das 13-Wünsche-Ritual* mit Anleitung, Einkaufsliste und Räucher-Tipps\n*Persönliche Human-Design-Impulse* – auf Wunsch passend zu Deinem Typ\n*Sanfte Erinnerungen* morgens und abends, zu Deinen Wunschzeiten\n*Dauerhafter Zugang* – auch für alle kommenden Rauhnächte\nLäuft wie eine App auf Deinem Handy – ohne App Store',
@@ -548,8 +546,6 @@ const SALES_FIELDS=[
   ['forList','Abschnitt „Für Dich, wenn …“: Punkte','area','Ein Punkt pro Zeile.'],
   ['aboutTitle','Über mich: Überschrift','text',''],
   ['about','Über mich: Text','area','Erscheint mit Deinem Foto aus dem Kontaktbereich. Leer lassen = Abschnitt ausgeblendet.'],
-  ['voicesTitle','Stimmen: Überschrift','text',''],
-  ['voices','Stimmen von Teilnehmerinnen','area','Bitte nur echte Rückmeldungen. Jede Stimme als eigener Absatz (leere Zeile dazwischen), letzte Zeile = Name, z. B. „Sabine, 42“. Leer lassen = ausgeblendet.'],
   ['label','Kleine Überschrift über dem Preis','text',''],
   ['priceNote','Text neben dem Preis','text',''],
   ['benefits','Was ist enthalten?','area','Ein Punkt pro Zeile. *Sternchen* = fett.'],
@@ -737,7 +733,6 @@ function viewSales(note='',preview=null){
   ${S.nightsTitle&&lines(S.nights).length?`<section class="block"><h2>${rich(S.nightsTitle)}</h2><div class="s-nights">${lines(S.nights).map((l,i)=>{const [a,...b]=l.split(/\s*·\s*/);return `<div class="s-night"><span class="s-ic">${i<13?nightIcon(i):nightIcon(8)}</span><div><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' · '))}</small>`:''}</div></div>`}).join('')}</div></section>`:''}
   ${S.forTitle&&lines(S.forList).length?`<section class="block"><h2>${rich(S.forTitle)}</h2><div class="card"><ul class="list">${lines(S.forList).map(i=>`<li><span>${rich(i)}</span></li>`).join('')}</ul></div></section>`:''}
   ${String(S.about||'').trim()?`<section class="block"><h2>${rich(S.aboutTitle||'Über mich')}</h2><div class="card s-about"><img id="sPhoto" alt="" hidden><div class="prose">${paras(S.about)}</div></div></section>`:''}
-  ${String(S.voices||'').trim()?`<section class="block"><h2>${rich(S.voicesTitle||'Stimmen')}</h2>${String(S.voices).split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).map(v=>{const l=v.split('\n');const who=l.length>1?l.pop():'';return `<figure class="card s-voice"><blockquote>„${rich(l.join(' ')).replace(/^„|“$/g,'')}“</blockquote>${who?`<figcaption>– ${esc(who.replace(/^[-–—]\s*/,''))}</figcaption>`:''}</figure>`}).join('')}</section>`:''}
   <section class="block" id="kaufen">
     <div class="card s-buy">
       ${note?`<p class="msg ok" style="margin-bottom:12px">${esc(note)}</p>`:''}
@@ -1079,7 +1074,7 @@ function viewSalesEditor(draft){
     <p>Das sehen Besucherinnen, bevor sie kaufen. Zustimmungstext und Bestell-Button sind aus rechtlichen Gründen fest, der Preis im Button passt sich an.</p>
     <form id="seForm" class="card stack" style="margin-top:0">
       <label>Preis in Euro<input type="text" id="se_price" inputmode="decimal" value="${esc(euro(S.priceCents??priceCents).replace(' €',''))}"><span class="small muted" style="font-weight:500">Zum Beispiel 19 oder 24,90. Gilt sofort für neue Käufe. Wer schon gekauft hat, behält den Zugang.</span></label>
-      ${SALES_FIELDS.map(([k,l,t,h])=>`<label>${esc(l)}${t==='area'?`<textarea id="se_${k}" rows="${['more','benefits','faq','nights','about','voices','intro'].includes(k)?8:3}">${esc(S[k])}</textarea>`:`<input type="text" id="se_${k}" value="${esc(S[k])}">`}${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`).join('')}
+      ${SALES_FIELDS.map(([k,l,t,h])=>`<label>${esc(l)}${t==='area'?`<textarea id="se_${k}" rows="${['more','benefits','faq','nights','about','intro'].includes(k)?8:3}">${esc(S[k])}</textarea>`:`<input type="text" id="se_${k}" value="${esc(S[k])}">`}${h?`<span class="small muted" style="font-weight:500">${esc(h)}</span>`:''}</label>`).join('')}
       <button type="button" class="btn line" id="sePreview">Vorschau ansehen</button>
       <button class="btn" id="seSave">Speichern</button>
       <button type="button" class="back" id="seReset" style="justify-content:center;margin:0">Auf Standardtexte zurücksetzen</button>
