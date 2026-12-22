@@ -111,7 +111,8 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-note.bg-deep{background:var(--deep);color:#fff}.b-note.bg-deep>span{color:var(--blush)}.b-note.bg-deep .prose,.b-note.bg-deep .prose a{color:#fff}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
-.hero.welcome{margin-top:22px}.hero.welcome h1{margin-top:0;font-size:clamp(30px,7.4vw,42px)}.hero.welcome .hero-edit+h1{margin-top:4px}
+.hero.welcome{margin-top:22px}.welcome-text p{margin:0 0 10px;line-height:1.3}.welcome-text p:last-child{margin-bottom:0}.welcome-text p+p{margin-top:0}.welcome-text span[style*="font-size: 18px"],.welcome-text p>span{line-height:1.35}
+.hero.welcome .welcome-text p:nth-child(2){margin-bottom:18px}.hero.welcome h1{margin-top:0;font-size:clamp(30px,7.4vw,42px)}.hero.welcome .hero-edit+h1{margin-top:4px}
 .greet{margin:26px 0 8px;padding:6px 4px 0}
 .greet .date{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--deep)}
 .greet .date::before{content:"";width:40px;height:2px;background:var(--rose);border-radius:2px}
@@ -326,7 +327,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-12';
+const BUILD='2026-12-22-13';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -398,7 +399,7 @@ let sales={...SALES_DEFAULT};
 let priceCents=1900;
 const CONTACT_DEFAULT={title:'Hilfe & Kontakt',name:'',role:'',text:'Du hast eine Frage oder etwas klappt nicht? Schreib mir gern eine E-Mail.',email:'mail@kindsein.online',web:'',webLabel:'',photo:''};
 let contact={...CONTACT_DEFAULT};
-const HOME_DEFAULT={title:'Willkommen zu Deinen\nRauhnächten',text:'Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jede Nacht einen Moment für Dich.'};
+const HOME_DEFAULT={title:'Willkommen',text:'',html:'<p><b><span style="color: #c49b98; font-size: 40px;">Willkommen</span></b></p><p><span style="color: #c49b98; font-size: 26px;">zu Deinen Rauhnächten, {liebe} {Vorname}</span></p><p><span style="color: #7a6567; font-size: 18px;">Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jeden Tag einen Moment für Dich.</span></p>'};
 let home={...HOME_DEFAULT};
 const euro=c=>(c%100?(c/100).toFixed(2).replace('.',','):String(c/100))+' €';
 async function loadSales(){
@@ -408,7 +409,7 @@ async function loadSales(){
     const v=j?.[0]?.sales||{};
     sales={...SALES_DEFAULT};
     for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
-    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;
+    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;if(typeof hm.html==='string'&&hm.html.trim()) home.html=hm.html;
     const ct=j?.[0]?.contact||{};contact={...CONTACT_DEFAULT};for(const k of Object.keys(CONTACT_DEFAULT)) if(typeof ct[k]==='string'&&(ct[k].trim()||k==='photo'||k==='name'||k==='role'||k==='web'||k==='webLabel'||k==='email')) contact[k]=ct[k];
     if(contact.photo&&!/^kontakt\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(contact.photo)) contact.photo='';
     const pc=Number(j?.[0]?.price_cents);if(Number.isInteger(pc)&&pc>=100)priceCents=pc;
@@ -424,7 +425,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return 
 
 /* ---------------- Sitzung ---------------- */
 let session=store.get('rn.session');
-let me=null, isAdmin=false, hasAccess=false, done=new Set(), firstName='';
+let me=null, isAdmin=false, hasAccess=false, done=new Set(), firstName='', anrede='';
 
 function jwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return{}}}
 function saveSession(s){
@@ -482,25 +483,35 @@ async function loadMe(){
   hasAccess=acc===true;isAdmin=adm===true;
   firstName=String(me.user_metadata?.first_name||'').trim();
   if(!firstName){try{const p=await api('/rest/v1/profiles?select=first_name&id=eq.'+me.id);firstName=(p?.[0]?.first_name||'').trim()}catch{}}
+  anrede=['liebe','lieber'].includes(me.user_metadata?.salutation)?me.user_metadata.salutation:'';
+  const pendSal=store.get('rn.anrede');
+  if(pendSal!=null&&me.user_metadata?.salutation===undefined){try{await saveName(firstName||store.get('rn.name')||'',pendSal,true)}catch{}}
+  store.set('rn.anrede',null);
   // Beim Kauf eingegebener Vorname (gleiches Gerät) übernehmen, falls das Konto noch keinen hat
   const pending=store.get('rn.name');
   if(!firstName&&pending){try{await saveName(pending)}catch{}}
   if(firstName) store.set('rn.name',null);
 }
-async function saveName(n){
+async function saveName(n,sal,salOnly){
   n=String(n||'').replace(/[<>"]/g,'').trim().slice(0,60);
-  if(!n) throw Error('Bitte gib Deinen Vornamen ein.');
-  me=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data:{first_name:n}})});
-  firstName=n;store.set('rn.name',null);
+  const data={};
+  if(!salOnly){if(!n) throw Error('Bitte gib Deinen Vornamen ein.');data.first_name=n}
+  if(sal!==undefined) data.salutation=['liebe','lieber'].includes(sal)?sal:'';
+  if(!Object.keys(data).length) return;
+  me=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({data})});
+  if(!salOnly){firstName=n;store.set('rn.name',null)}
+  if(sal!==undefined) anrede=data.salutation;
 }
+const SAL_OPTS=sel=>[['liebe','Liebe …'],['lieber','Lieber …'],['','Nur mit Vornamen']].map(([v,t])=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`).join('');
 function nameDialog(){
   const d=$('dlg');
   d.innerHTML=`<form id="nmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Wie darf ich Dich ansprechen?</h2>
+    <label>Anrede<select id="nmSal">${SAL_OPTS(anrede)}</select></label>
     <label>Dein Vorname<input type="text" id="nmIn" maxlength="60" autocomplete="given-name" value="${esc(firstName)}"></label>
     <p class="msg" id="nmMsg"></p><button class="btn">Speichern</button><button type="button" class="btn line" id="nmCancel">Abbrechen</button></form>`;
   d.showModal();$('nmIn').focus();
   $('nmCancel').onclick=()=>d.close();
-  $('nmForm').onsubmit=async e=>{e.preventDefault();try{await saveName($('nmIn').value);d.close();render()}catch(err){$('nmMsg').className='msg err';$('nmMsg').textContent=err.message}};
+  $('nmForm').onsubmit=async e=>{e.preventDefault();try{await saveName($('nmIn').value,$('nmSal').value);d.close();render()}catch(err){$('nmMsg').className='msg err';$('nmMsg').textContent=err.message}};
 }
 async function loadContent(){
   const [,dn]=await Promise.all([loadPages(),api('/rest/v1/rauhnacht_done?select=night'),loadJournal().catch(()=>{})]);
@@ -546,6 +557,7 @@ function viewSales(note='',preview=null){
       <div class="price" id="priceBox"><b>${esc(euro(P))}</b><span class="muted">${esc(S.priceNote)}</span></div>
       ${items.length?`<ul class="list">${items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}
       <form id="buy" class="stack" novalidate>
+        <label>Wie darf ich Dich begrüßen?<select id="buySal">${SAL_OPTS('liebe')}</select></label>
         <label>Dein Vorname<input type="text" id="buyName" maxlength="60" autocomplete="given-name" placeholder="Damit ich Dich persönlich begrüßen kann"></label>
         <div id="codeBox"><button type="button" class="back" id="codeOpen" style="margin:0">Du hast einen Gutscheincode?</button></div>
         <label id="freeMail" hidden>Deine E-Mail-Adresse<input type="email" id="buyEmail" autocomplete="email"></label>
@@ -591,7 +603,7 @@ function viewSales(note='',preview=null){
     const b=$('buyBtn'),m=$('buyMsg'),name=$('buyName').value.replace(/[<>"]/g,'').trim().slice(0,60);
     if(!name){m.className='msg err';m.textContent='Bitte gib Deinen Vornamen ein.';$('buyName').focus();return}
     if(!$('consent').checked){m.className='msg err';m.textContent='Bitte bestätige zuerst die Zustimmung.';return}
-    store.set('rn.name',name);
+    store.set('rn.name',name);store.set('rn.anrede',$('buySal').value);
     const free=applied&&applied.final_cents===0;
     if(free&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('buyEmail').value.trim())){m.className='msg err';m.textContent='Bitte gib Deine E-Mail-Adresse ein.';$('buyEmail').focus();return}
     b.disabled=true;m.className='msg';m.innerHTML=free?'<span class="spin"></span> Dein Zugang wird freigeschaltet …':'<span class="spin"></span> Du wirst zur sicheren Zahlung weitergeleitet …';
@@ -650,21 +662,38 @@ function greeting(){
   let t=String(home.title||HOME_DEFAULT.title).trim();const m=t.match(/[.!?]$/);const end=m?m[0]:'.';if(m)t=t.slice(0,-1);
   return esc(t).replace(/\n/g,'<br>')+(firstName?`, <b>${esc(firstName)}${end}</b>`:end);
 }
+function fillTokens(h){
+  const nm=esc(firstName||''),sal=firstName?anrede:'';
+  if(!nm) h=h.replace(/,?\s*\{(liebe|Liebe)\}\s*/g,'').replace(/,?\s*\{Vorname\}/g,'');
+  h=h.replace(/\{(liebe|Liebe)\}/g,(m,w)=>sal?(w[0]==='L'?sal[0].toUpperCase()+sal.slice(1):sal):'').replace(/\{Vorname\}/g,nm);
+  return h.replace(/ {2,}/g,' ').replace(/, +(?=[.!?,])/g,'').replace(/ +(?=[.!?,])/g,'');
+}
+function welcomeHtml(){
+  const src=home.html||`<p><b><span style="color:#c49b98;font-size:40px">${esc(home.title||'Willkommen').replace(/\n/g,' ')}</span></b></p><p><span style="color:#c49b98;font-size:26px">{Liebe} {Vorname}</span></p>${prose(home.text)}`;
+  return fillTokens(renderRich(src));
+}
 function editHome(){
-  const d=$('dlg');
-  d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Startseite</h2>
-    <label>Begrüßung<textarea id="hmTitle" rows="2" maxlength="120">${esc(home.title)}</textarea><span class="small muted" style="font-weight:500">Der Vorname wird automatisch angehängt, z. B. „…, Anna.“ Ein Zeilenwechsel macht einen Umbruch.</span></label>
-    <label>Text darunter (optional)<textarea id="hmText" rows="5" maxlength="1500">${esc(home.text)}</textarea><span class="small muted" style="font-weight:500">Leere Zeile = neuer Absatz. *Sternchen* = fett.</span></label>
+  const d=$('dlg');d.classList.add('wide');
+  d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Willkommensbereich</h2>
+    <div class="hint small" style="margin:0">Platzhalter: <b>{Vorname}</b> wird durch den Vornamen ersetzt, <b>{liebe}</b> durch „liebe“ oder „lieber“ (je nach gewählter Anrede, bei „Nur mit Vornamen“ fällt es weg). <b>{Liebe}</b> großgeschrieben, z. B. am Satzanfang.
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn line small" data-tok="{Vorname}">+ Vorname</button><button type="button" class="btn line small" data-tok="{liebe}">+ liebe/lieber</button><button type="button" class="btn line small" data-tok="{Liebe}">+ Liebe/Lieber</button></div></div>
+    ${richEditor(home.html||HOME_DEFAULT.html,0)}
     <p class="msg" id="hmMsg"></p>
     <button class="btn">Speichern</button><button type="button" class="btn line" id="hmReset">Standardtext einsetzen</button><button type="button" class="back" id="hmCancel" style="justify-content:center;margin:0">Abbrechen</button></form>`;
   d.showModal();
+  const m=$('hmMsg'),root=d.querySelector('.rte'),get=bindRich(root,0,m),area=root.querySelector('.rte-area');
+  d.addEventListener('close',()=>d.classList.remove('wide'),{once:true});
+  d.querySelectorAll('[data-tok]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!area.contains(getSelection().anchorNode)){area.focus();const r=document.createRange();r.selectNodeContents(area);r.collapse(false);getSelection().removeAllRanges();getSelection().addRange(r)}document.execCommand('insertText',false,b.dataset.tok)}});
   $('hmCancel').onclick=()=>d.close();
-  $('hmReset').onclick=()=>{$('hmTitle').value=HOME_DEFAULT.title;$('hmText').value=HOME_DEFAULT.text};
-  $('hmForm').onsubmit=async e=>{e.preventDefault();const m=$('hmMsg');
-    const v={title:$('hmTitle').value.replace(/\r/g,'').trim().slice(0,120),text:$('hmText').value.replace(/\r/g,'').trim().slice(0,1500)};
-    if(!v.title){m.className='msg err';m.textContent='Bitte gib eine Begrüßung ein.';return}
+  $('hmReset').onclick=()=>{area.innerHTML=renderRich(HOME_DEFAULT.html)};
+  $('hmForm').onsubmit=async e=>{e.preventDefault();
+    if(root.dataset.busy){m.className='msg err';m.textContent='Bitte warte, bis das Bild hochgeladen ist.';return}
+    const html=get();
+    if(!html.replace(/<[^>]*>/g,'').trim()&&!/<img/.test(html)){m.className='msg err';m.textContent='Bitte schreib etwas in den Willkommensbereich.';return}
+    if(html.length>20000){m.className='msg err';m.textContent='Der Text ist zu lang.';return}
+    const v={...home,html};
     try{await api('/rest/v1/rauhnacht_settings?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({home:v,updated_at:new Date().toISOString()})});
-      home={...HOME_DEFAULT,...v};d.close();render()}catch(err){m.className='msg err';m.textContent=err.message}};
+      home=v;d.close();render()}catch(err){m.className='msg err';m.textContent=err.message}};
 }
 function viewHome(focus){
   setChrome(true);tab('start');
@@ -672,8 +701,7 @@ function viewHome(focus){
   app.innerHTML=`
   <section class="hero welcome">
     ${isAdmin?`<button class="hero-edit" id="homeEdit">✎ Text bearbeiten</button>`:''}
-    <h1>${greeting()}</h1>
-    ${home.text.trim()?`<div class="rule"></div>${paras(home.text)}`:''}
+    <div class="prose welcome-text">${welcomeHtml()}</div>
   </section>
   <section class="block" id="naechte">
     <h2>Deine Nächte</h2>
