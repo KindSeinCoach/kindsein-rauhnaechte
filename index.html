@@ -369,7 +369,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-28';
+const BUILD='2026-12-22-29';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -814,9 +814,25 @@ async function requestLink(email,m,btn){
   try{
     const r=await fn('login',{email:email.trim()});
     m.className='msg ok';
-    m.textContent=r.sent?`Schau in Dein Postfach (${r.to}). Tippe dort auf den Link, dann bist Du drin.`:'Wenn zu dieser Adresse ein Kauf gehört, ist der Link jetzt unterwegs. Schau auch im Spam-Ordner nach.';
+    m.textContent=r.sent?`Schau in Dein Postfach (${r.to}). Tippe dort auf den Link – oder gib hier den Code aus der E-Mail ein.`:'Wenn zu dieser Adresse ein Kauf gehört, ist der Link jetzt unterwegs. Schau auch im Spam-Ordner nach. Du kannst auch den Code aus der E-Mail hier eingeben.';
+    codeLogin(email.trim(),m);
   }catch(err){m.className='msg err';m.textContent=err.message}
   if(btn)btn.disabled=false;
+}
+
+function codeLogin(email,m){
+  document.getElementById('otpBox')?.remove();
+  const f=document.createElement('div');f.id='otpBox';f.className='stack';f.style.marginTop='10px';
+  f.innerHTML=`<label>Code aus der E-Mail<input type="text" id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="z. B. 12345678" style="letter-spacing:.2em;text-align:center;font-size:20px"></label><button type="button" class="btn" id="otpGo">Mit Code anmelden</button><p class="msg" id="otpMsg"></p>`;
+  m.after(f);
+  const go=async()=>{const c=$('otpIn').value.replace(/\D/g,''),om=$('otpMsg');
+    if(c.length<6){om.className='msg err';om.textContent='Bitte gib den Code aus der E-Mail ein.';return}
+    $('otpGo').disabled=true;om.className='msg';om.innerHTML='<span class="spin"></span> Code wird geprüft …';
+    try{const r=await fetch(CFG.sb+'/auth/v1/verify',{method:'POST',headers:{apikey:CFG.key,'content-type':'application/json'},body:JSON.stringify({type:'email',email,token:c})});
+      const j=await r.json();if(!r.ok||!j.access_token) throw Error('Der Code stimmt nicht oder ist abgelaufen. Fordere einfach einen neuen an.');
+      saveSession(j);location.hash='';route();
+    }catch(err){om.className='msg err';om.textContent=err.message;$('otpGo').disabled=false}};
+  $('otpGo').onclick=go;$('otpIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
 }
 
 async function viewPaid(sessionId){
