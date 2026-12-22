@@ -111,6 +111,7 @@ section.block>p{margin:4px 0 18px;color:var(--soft);font-size:17px}
 .b-note.bg-deep{background:var(--deep);color:#fff}.b-note.bg-deep>span{color:var(--blush)}.b-note.bg-deep .prose,.b-note.bg-deep .prose a{color:#fff}
 .b-hr{border:0;border-top:1.5px solid var(--blush);margin:6px 0;width:100%}
 .prose a{color:var(--deep);word-break:break-word}
+.hero.welcome{margin-top:22px}.hero.welcome h1{margin-top:0;font-size:clamp(30px,7.4vw,42px)}.hero.welcome .hero-edit+h1{margin-top:4px}
 .greet{margin:26px 0 8px;padding:6px 4px 0}
 .greet .date{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--deep)}
 .greet .date::before{content:"";width:40px;height:2px;background:var(--rose);border-radius:2px}
@@ -325,7 +326,7 @@ const CFG={
   contact:'mail@kindsein.online'
 };
 const FN=CFG.sb+'/functions/v1/rauhnacht';
-const BUILD='2026-12-22-10';
+const BUILD='2026-12-22-11';
 const MONTHS=['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const NIGHTS=[
  {n:0,label:'Einstimmung',date:'bis zum 24. Dezember',text:'Bereite Dich auf die heilige Zeit vor: räuchern, aufräumen, Deine 13 Wünsche aufschreiben und das alte Jahr würdigen.'},
@@ -397,7 +398,7 @@ let sales={...SALES_DEFAULT};
 let priceCents=1900;
 const CONTACT_DEFAULT={title:'Hilfe & Kontakt',name:'',role:'',text:'Du hast eine Frage oder etwas klappt nicht? Schreib mir gern eine E-Mail.',email:'mail@kindsein.online',web:'',webLabel:'',photo:''};
 let contact={...CONTACT_DEFAULT};
-const HOME_DEFAULT={title:'Schön, dass Du\nda bist',text:'Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jede Nacht einen Moment für Dich.'};
+const HOME_DEFAULT={title:'Willkommen zu Deinen\nRauhnächten',text:'Hier ist Raum für Dich und Deine Rauhnächte. Nimm Dir jede Nacht einen Moment für Dich.'};
 let home={...HOME_DEFAULT};
 const euro=c=>(c%100?(c/100).toFixed(2).replace('.',','):String(c/100))+' €';
 async function loadSales(){
@@ -407,7 +408,7 @@ async function loadSales(){
     const v=j?.[0]?.sales||{};
     sales={...SALES_DEFAULT};
     for(const k of Object.keys(SALES_DEFAULT)) if(typeof v[k]==='string') sales[k]=v[k];
-    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};for(const k of ['title','text']) if(typeof hm[k]==='string'&&hm[k].trim()) home[k]=hm[k];
+    const hm=j?.[0]?.home||{};home={...HOME_DEFAULT};if(typeof hm.title==='string'&&hm.title.trim()) home.title=hm.title;if(typeof hm.text==='string') home.text=hm.text;
     const ct=j?.[0]?.contact||{};contact={...CONTACT_DEFAULT};for(const k of Object.keys(CONTACT_DEFAULT)) if(typeof ct[k]==='string'&&(ct[k].trim()||k==='photo'||k==='name'||k==='role'||k==='web'||k==='webLabel'||k==='email')) contact[k]=ct[k];
     if(contact.photo&&!/^kontakt\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(contact.photo)) contact.photo='';
     const pc=Number(j?.[0]?.price_cents);if(Number.isInteger(pc)&&pc>=100)priceCents=pc;
@@ -654,7 +655,7 @@ function editHome(){
   const d=$('dlg');
   d.innerHTML=`<form id="hmForm" novalidate class="stack" style="margin:0"><h2 style="font-size:24px;margin:0">Startseite</h2>
     <label>Begrüßung<textarea id="hmTitle" rows="2" maxlength="120">${esc(home.title)}</textarea><span class="small muted" style="font-weight:500">Der Vorname wird automatisch angehängt, z. B. „…, Anna.“ Ein Zeilenwechsel macht einen Umbruch.</span></label>
-    <label>Text darunter<textarea id="hmText" rows="5" maxlength="1500">${esc(home.text)}</textarea><span class="small muted" style="font-weight:500">Leere Zeile = neuer Absatz. *Sternchen* = fett.</span></label>
+    <label>Text darunter (optional)<textarea id="hmText" rows="5" maxlength="1500">${esc(home.text)}</textarea><span class="small muted" style="font-weight:500">Leere Zeile = neuer Absatz. *Sternchen* = fett.</span></label>
     <p class="msg" id="hmMsg"></p>
     <button class="btn">Speichern</button><button type="button" class="btn line" id="hmReset">Standardtext einsetzen</button><button type="button" class="back" id="hmCancel" style="justify-content:center;margin:0">Abbrechen</button></form>`;
   d.showModal();
@@ -670,12 +671,10 @@ function viewHome(focus){
   setChrome(true);tab('start');
   const t=todayNight();
   app.innerHTML=`
-  <section class="greet">
-    <div class="date">${esc(longDate())}</div>
+  <section class="hero welcome">
     ${isAdmin?`<button class="hero-edit" id="homeEdit">✎ Text bearbeiten</button>`:''}
     <h1>${greeting()}</h1>
-    <div class="rule"></div>
-    ${paras(home.text)}
+    ${home.text.trim()?`<div class="rule"></div>${paras(home.text)}`:''}
   </section>
   <section class="block" id="naechte">
     <h2>Deine Nächte</h2>
